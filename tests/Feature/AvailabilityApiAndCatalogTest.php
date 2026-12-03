@@ -141,6 +141,11 @@ class AvailabilityApiAndCatalogTest extends TestCase
             ->assertSee('Tidak tersedia pada periode yang dipilih')
             ->assertDontSee('Total Rp '.number_format($car->price_per_day * 2, 0, ',', '.'));
 
+        $this->get(route('cars.index', ['search' => $car->name] + $filters))->assertOk()
+            ->assertSee('Mobil tidak tersedia pada jadwal ini');
+        $this->get(route('cars.index', ['search' => 'tanpa-model-cocok'] + $filters))->assertOk()
+            ->assertSee('Mobil belum ditemukan')->assertDontSee('Mobil tidak tersedia pada jadwal ini');
+
         $this->getJson($previewEndpoint)->assertOk()->assertJsonCount(0, 'data');
         $this->actingAs($customer)->get(route('customer.bookings.create', ['car_id' => $car->id] + $filters))
             ->assertOk()
@@ -149,7 +154,7 @@ class AvailabilityApiAndCatalogTest extends TestCase
 
         // Periode lampau di katalog dan detail ditangani dengan pesan kesalahan yang jelas (bukan 500).
         $pastFilters = ['pickup_at' => CarbonImmutable::now('Asia/Jakarta')->subHours(2)->format('Y-m-d\TH:i'), 'total_days' => '1'];
-        $this->get(route('cars.index', $pastFilters))->assertOk()->assertSee('Filter periode sewa belum valid');
+        $this->get(route('cars.index', $pastFilters))->assertOk()->assertSee('Periksa jadwal sewa Anda');
         $this->get(route('cars.show', ['car' => $car] + $pastFilters))->assertOk()->assertSee('masa mendatang');
     }
 

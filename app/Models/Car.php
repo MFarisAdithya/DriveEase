@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SqlSearch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -70,6 +71,35 @@ class Car extends Model
         // hasMany() menghubungkan satu kendaraan (cars.id) dengan banyak baris
         // transaksi penyewaan pada tabel rentals melalui foreign key car_id.
         return $this->hasMany(Rental::class);
+    }
+
+    /**
+     * Nama, kategori, dan transmisi menyaring inventaris sebelum jadwal diperiksa.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    #[Scope]
+    protected function catalogFilters(Builder $query, array $filters): void
+    {
+        // SqlSearch::containsPattern() meng-escape wildcard SQL LIKE (%, _, \) agar
+        // pencarian nama atau merek mobil dicocokkan secara literal di PostgreSQL ILIKE.
+        if (isset($filters['search']) && is_string($filters['search']) && trim($filters['search']) !== '') {
+            $pattern = SqlSearch::containsPattern($filters['search']);
+            $query->where(function (Builder $q) use ($pattern): void {
+                $q->where('name', 'ilike', $pattern)
+                    ->orWhere('brand', 'ilike', $pattern);
+            });
+        }
+
+        // Saring berdasarkan kategori mobil jika parameter car_type_id berupa angka valid.
+        if (isset($filters['car_type_id']) && is_numeric($filters['car_type_id'])) {
+            $query->where('car_type_id', (int) $filters['car_type_id']);
+        }
+
+        // Batasi filter transmisi hanya pada nilai yang diizinkan ('manual' atau 'automatic').
+        if (isset($filters['transmission']) && in_array($filters['transmission'], ['manual', 'automatic'], true)) {
+            $query->where('transmission', $filters['transmission']);
+        }
     }
 
     #[Scope]

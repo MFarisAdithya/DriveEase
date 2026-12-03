@@ -87,7 +87,7 @@ document.querySelectorAll('[data-availability-form]').forEach((form) => {
             } catch {
                 if (!stillCurrent()) return;
                 setState(
-                    submit ? 'Pratinjau gagal dimuat. Server akan memeriksa jadwal saat pemesanan dikirim.'
+                    submit ? 'Jadwal belum dapat ditampilkan. Ketersediaan akan diperiksa saat Anda memesan.'
                         : 'Ketersediaan gagal dimuat. Ubah periode untuk mencoba lagi.',
                     'network-error',
                 );

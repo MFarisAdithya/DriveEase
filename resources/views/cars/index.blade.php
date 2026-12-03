@@ -5,18 +5,32 @@
 @section('content')
 <div class="catalog-page space-y-6">
     <header class="catalog-hero rounded-xl bg-accent px-5 py-6 md:px-8 md:py-8">
-        <p class="mb-2 text-sm font-semibold">Katalog kendaraan</p>
-        <h1 class="max-w-2xl text-[28px] leading-9 font-bold tracking-tight md:text-4xl md:leading-[44px]">Pilih mobil untuk perjalananmu</h1>
-        <p class="mt-3 text-sm md:text-base">Bandingkan kapasitas, transmisi, dan tarif harian dalam satu tempat.</p>
+        <p class="sr-only">Katalog kendaraan</p>
+        <h1 class="max-w-2xl text-[28px] leading-9 font-bold tracking-tight md:text-4xl md:leading-[44px]">Pilih mobil Anda</h1>
+        <p class="mt-3 hidden md:block">Bandingkan kapasitas, transmisi, dan tarif harian dalam satu tempat.</p>
     </header>
     <form action="{{ route('cars.index') }}" method="GET" data-catalog-filter class="grid grid-cols-2 items-end gap-3 md:gap-4 lg:grid-cols-12">
+        <fieldset class="col-span-full grid min-w-0 grid-cols-2 gap-3">
+            <legend class="mb-2 font-semibold">Jadwal sewa</legend>
+        <div class="min-w-0">
+            <label class="ui-label" for="car-pickup-at">Ambil (WIB)</label>
+            <input id="car-pickup-at" name="pickup_at" type="datetime-local" value="{{ request('pickup_at') }}" class="ui-field min-w-0 max-w-full">
+        </div>
+        <div class="min-w-0">
+            <label class="ui-label" for="car-total-days">Hari</label>
+            <input id="car-total-days" name="total_days" type="number" min="1" max="365" value="{{ request('total_days') }}" placeholder="1" class="ui-field min-w-0 max-w-full">
+        </div>
+        </fieldset>
+        <details class="col-span-full" @if(request()->anyFilled(['search', 'car_type_id', 'transmission'])) open @endif>
+            <summary class="cursor-pointer font-semibold">Filter mobil</summary>
+            <div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-7">
         <div class="col-span-2 lg:col-span-3">
             <label class="ui-label" for="car-search">Nama atau merek</label>
-            <input id="car-search" name="search" value="{{ request('search') }}" placeholder="Contoh: Corolla atau Kia" class="ui-field">
+            <input id="car-search" name="search" value="{{ request('search') }}" placeholder="Contoh: Corolla atau Kia" class="ui-field min-w-0 max-w-full">
         </div>
         <div class="lg:col-span-2">
             <label class="ui-label" for="car-category">Kategori</label>
-            <select id="car-category" name="car_type_id" class="ui-field">
+            <select id="car-category" name="car_type_id" class="ui-field min-w-0 max-w-full">
                 <option value="">Semua kategori</option>
                 @foreach ($carTypes as $type)
                     <option value="{{ $type->id }}" @selected(request('car_type_id') == $type->id)>{{ $type->name }}</option>
@@ -25,28 +39,22 @@
         </div>
         <div class="lg:col-span-2">
             <label class="ui-label" for="car-transmission">Transmisi</label>
-            <select id="car-transmission" name="transmission" class="ui-field">
+            <select id="car-transmission" name="transmission" class="ui-field min-w-0 max-w-full">
                 <option value="">Semua transmisi</option>
                 <option value="automatic" @selected(request('transmission') === 'automatic')>Otomatis</option>
                 <option value="manual" @selected(request('transmission') === 'manual')>Manual</option>
             </select>
         </div>
-        <div class="col-span-2 sm:col-span-1 lg:col-span-2">
-            <label class="ui-label" for="car-pickup-at">Ambil (WIB)</label>
-            <input id="car-pickup-at" name="pickup_at" type="datetime-local" value="{{ request('pickup_at') }}" class="ui-field">
-        </div>
-        <div class="col-span-2 sm:col-span-1 lg:col-span-1">
-            <label class="ui-label" for="car-total-days">Hari</label>
-            <input id="car-total-days" name="total_days" type="number" min="1" max="365" value="{{ request('total_days') }}" placeholder="1" class="ui-field">
-        </div>
-        <button class="ui-button col-span-2 justify-self-end lg:col-span-2">Cari mobil</button>
+            </div>
+        </details>
+        <button class="ui-button col-span-2 justify-self-end lg:col-span-full">Cari mobil</button>
     </form>
 
     <p role="status" data-catalog-status class="text-sm text-muted"></p>
     <div data-catalog-results class="space-y-6">
         @if ($periodErrors->any())
             <div role="alert" class="rounded-xl border border-danger-line bg-danger-surface p-4 text-sm text-danger">
-                <p class="font-semibold">Filter periode sewa belum valid:</p>
+                <p class="font-semibold">Periksa jadwal sewa Anda.</p>
                 <ul class="mt-1 list-disc pl-5 text-xs">
                     @foreach ($periodErrors->all() as $error)
                         <li>{{ $error }}</li>
@@ -107,8 +115,8 @@
                     </article>
                 @empty
                     <div class="ui-panel col-span-full p-8 text-center">
-                        <h2 class="text-xl font-bold">Mobil belum ditemukan</h2>
-                        <p class="mt-2 text-muted">Tidak ada armada yang sesuai dengan pencarian ini. Coba ubah pencarian atau hapus filter.</p>
+                        <h2 class="text-xl font-bold">{{ $periodErrors->any() ? 'Jadwal belum lengkap' : ($scheduleUnavailable ? 'Mobil tidak tersedia pada jadwal ini' : 'Mobil belum ditemukan') }}</h2>
+                        <p class="mt-2 text-muted">{{ $periodErrors->any() ? 'Periksa waktu pengambilan dan jumlah hari.' : ($scheduleUnavailable ? 'Pilih waktu pengambilan lain atau ubah durasi sewa.' : 'Coba nama mobil, kategori, atau transmisi lain.') }}</p>
                         <a href="{{ route('cars.index') }}" class="ui-button mt-5">Hapus filter</a>
                     </div>
                 @endforelse

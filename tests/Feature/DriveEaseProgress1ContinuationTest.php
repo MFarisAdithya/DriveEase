@@ -198,7 +198,7 @@ class DriveEaseProgress1ContinuationTest extends TestCase
 
         $emptyResponse = $this->get(route('cars.index', ['search' => 'NonExistentBrandXYZ123']));
         $emptyResponse->assertStatus(200);
-        $emptyResponse->assertSee('Tidak ada armada yang sesuai');
+        $emptyResponse->assertSee('Mobil belum ditemukan');
     }
 
     public function test_vehicle_catalog_category_filtering(): void

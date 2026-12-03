@@ -34,15 +34,15 @@
                     </span>
                     @if ($car->status === 'available')
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-success-surface text-success">
-                            Unit Siap Operasional
+                            Tersedia
                         </span>
                     @elseif ($car->status === 'rented')
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-warning-surface text-warning">
-                            Sedang Dalam Masa Sewa
+                            Sedang disewa
                         </span>
                     @else
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-danger-surface text-danger">
-                            Dalam Pemeliharaan Rutin
+                            Dalam perawatan
                         </span>
                     @endif
                 </div>
@@ -50,7 +50,7 @@
                     {{ $car->name }}
                 </h1>
                 <p class="text-xs text-muted mt-1">
-                    Nomor Identifikasi Armada: <span class="font-mono font-bold text-ink">{{ $car->plate_number }}</span>
+                    Nomor polisi: <span class="font-mono font-bold text-ink">{{ $car->plate_number }}</span>
                 </p>
             </div>
 
@@ -63,7 +63,7 @@
                     </span>
                     <span class="text-xs text-muted font-medium">/ 24 jam</span>
                 </div>
-                <p class="text-[11px] text-muted mt-1">Tarif lepas kunci, belum termasuk supir &amp; BBM</p>
+                <p class="text-[11px] text-muted mt-1">Tarif lepas kunci, belum termasuk BBM</p>
             </div>
         </div>
 

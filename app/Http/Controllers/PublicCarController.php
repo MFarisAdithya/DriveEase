@@ -6,7 +6,6 @@ use App\Models\Car;
 use App\Models\CarType;
 use App\Models\RentalSetting;
 use App\Services\RentalScheduleService;
-use App\Support\SqlSearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -44,6 +43,8 @@ class PublicCarController extends Controller
      */
     public function index(Request $request, RentalScheduleService $scheduleService): View
     {
+        $filters = $request->only(['search', 'car_type_id', 'transmission']);
+        $scheduleUnavailable = false;
         $periodSummary = null;
         $periodErrors = new MessageBag;
         $hasPeriodInput = $request->filled('pickup_at') || $request->filled('total_days');
@@ -60,8 +61,13 @@ class PublicCarController extends Controller
                 $cars = $scheduleService->availableCarsQuery(
                     $pickupAt,
                     $returnAt,
-                    $request->only(['search', 'car_type_id', 'transmission'])
+                    $filters
                 )->latest()->paginate(9)->withQueryString();
+
+                // exists() hanya dijalankan ketika daftar mobil pada jadwal terpilih kosong.
+                // Jika unit yang cocok dengan filter katalog sebenarnya ada di inventaris aktif,
+                // view akan menampilkan pesan jadwal penuh alih-alih mobil tidak ditemukan.
+                $scheduleUnavailable = $cars->total() === 0 && Car::activeInventory()->catalogFilters($filters)->exists();
 
                 $periodSummary = [
                     'pickup_at' => $pickupAt,
@@ -74,26 +80,7 @@ class PublicCarController extends Controller
                 $cars = Car::query()->whereRaw('1 = 0')->paginate(9)->withQueryString();
             }
         } else {
-            $query = Car::activeInventory()->with('carType');
-
-            // Search by name or brand
-            if ($request->filled('search')) {
-                $pattern = SqlSearch::containsPattern((string) $request->search);
-                $query->where(function ($q) use ($pattern): void {
-                    $q->where('name', 'ilike', $pattern)
-                        ->orWhere('brand', 'ilike', $pattern);
-                });
-            }
-
-            // Filter by category
-            if ($request->filled('car_type_id') && is_numeric($request->car_type_id)) {
-                $query->where('car_type_id', (int) $request->car_type_id);
-            }
-
-            // Filter by transmission
-            if ($request->filled('transmission') && in_array($request->transmission, ['manual', 'automatic'], true)) {
-                $query->where('transmission', $request->transmission);
-            }
+            $query = Car::activeInventory()->with('carType')->catalogFilters($filters);
 
             // Order by availability first, then newest
             $cars = $query->orderByRaw("CASE WHEN status = 'available' THEN 1 ELSE 2 END")
@@ -104,7 +91,7 @@ class PublicCarController extends Controller
 
         $carTypes = CarType::orderBy('name')->get();
 
-        return view('cars.index', compact('cars', 'carTypes', 'periodSummary', 'periodErrors'));
+        return view('cars.index', compact('cars', 'carTypes', 'periodSummary', 'periodErrors', 'scheduleUnavailable'));
     }
 
     /**

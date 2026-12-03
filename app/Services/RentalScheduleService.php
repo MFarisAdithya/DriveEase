@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Car;
 use App\Models\Rental;
 use App\Models\RentalSetting;
-use App\Support\SqlSearch;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -169,23 +168,9 @@ class RentalScheduleService
                     ->whereRaw('COALESCE(return_at, end_date::timestamp) > ?', [$windowStartWithBuffer]);
             });
 
-        if (isset($filters['search']) && is_string($filters['search']) && trim($filters['search']) !== '') {
-            $pattern = SqlSearch::containsPattern($filters['search']);
-            $query->where(function (Builder $q) use ($pattern): void {
-                $q->where('name', 'ilike', $pattern)
-                    ->orWhere('brand', 'ilike', $pattern);
-            });
-        }
-
-        if (isset($filters['car_type_id']) && is_numeric($filters['car_type_id'])) {
-            $query->where('car_type_id', (int) $filters['car_type_id']);
-        }
-
-        if (isset($filters['transmission']) && in_array($filters['transmission'], ['manual', 'automatic'], true)) {
-            $query->where('transmission', $filters['transmission']);
-        }
-
-        return $query;
+        // Delegasikan penyaringan nama, kategori, dan transmisi ke scope Car::catalogFilters()
+        // agar logika filter (termasuk escaping wildcard SQL LIKE) konsisten di semua kanal.
+        return $query->catalogFilters($filters);
     }
 
     public static function reviewOverdue(?CarbonInterface $submittedAt, CarbonInterface $at): bool
