@@ -6,6 +6,7 @@ use App\Models\Car;
 use App\Models\CarType;
 use App\Models\RentalSetting;
 use App\Services\RentalScheduleService;
+use App\Support\SqlSearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -77,10 +78,10 @@ class PublicCarController extends Controller
 
             // Search by name or brand
             if ($request->filled('search')) {
-                $search = trim((string) $request->search);
-                $query->where(function ($q) use ($search): void {
-                    $q->where('name', 'ilike', "%{$search}%")
-                        ->orWhere('brand', 'ilike', "%{$search}%");
+                $pattern = SqlSearch::containsPattern((string) $request->search);
+                $query->where(function ($q) use ($pattern): void {
+                    $q->where('name', 'ilike', $pattern)
+                        ->orWhere('brand', 'ilike', $pattern);
                 });
             }
 

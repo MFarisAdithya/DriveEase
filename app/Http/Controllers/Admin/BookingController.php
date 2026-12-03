@@ -14,6 +14,7 @@ use App\Services\RentalFinancialService;
 use App\Services\RentalOperationService;
 use App\Services\RentalScheduleService;
 use App\Services\WalkInConfirmation;
+use App\Support\SqlSearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -112,16 +113,16 @@ class BookingController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = trim((string) $request->query('search'));
-            $query->where(function ($q) use ($search): void {
-                $q->where('rental_code', 'ilike', "%{$search}%")
-                    ->orWhereHas('user', function ($uq) use ($search): void {
-                        $uq->where('name', 'ilike', "%{$search}%")
-                            ->orWhere('email', 'ilike', "%{$search}%");
+            $pattern = SqlSearch::containsPattern((string) $request->query('search'));
+            $query->where(function ($q) use ($pattern): void {
+                $q->where('rental_code', 'ilike', $pattern)
+                    ->orWhereHas('user', function ($uq) use ($pattern): void {
+                        $uq->where('name', 'ilike', $pattern)
+                            ->orWhere('email', 'ilike', $pattern);
                     })
-                    ->orWhereHas('car', function ($cq) use ($search): void {
-                        $cq->where('name', 'ilike', "%{$search}%")
-                            ->orWhere('plate_number', 'ilike', "%{$search}%");
+                    ->orWhereHas('car', function ($cq) use ($pattern): void {
+                        $cq->where('name', 'ilike', $pattern)
+                            ->orWhere('plate_number', 'ilike', $pattern);
                     });
             });
         }

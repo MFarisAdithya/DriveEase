@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CarType;
+use App\Support\SqlSearch;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,10 @@ class CarTypeController extends Controller
         $query = CarType::withCount('cars');
 
         if ($request->filled('search')) {
-            $search = trim((string) $request->search);
-            $query->where(function ($q) use ($search): void {
-                $q->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('description', 'ilike', "%{$search}%");
+            $pattern = SqlSearch::containsPattern((string) $request->search);
+            $query->where(function ($q) use ($pattern): void {
+                $q->where('name', 'ilike', $pattern)
+                    ->orWhere('description', 'ilike', $pattern);
             });
         }
 

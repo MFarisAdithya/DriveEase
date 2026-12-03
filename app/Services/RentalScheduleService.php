@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Car;
 use App\Models\Rental;
 use App\Models\RentalSetting;
+use App\Support\SqlSearch;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -169,10 +170,10 @@ class RentalScheduleService
             });
 
         if (isset($filters['search']) && is_string($filters['search']) && trim($filters['search']) !== '') {
-            $search = trim($filters['search']);
-            $query->where(function (Builder $q) use ($search): void {
-                $q->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('brand', 'ilike', "%{$search}%");
+            $pattern = SqlSearch::containsPattern($filters['search']);
+            $query->where(function (Builder $q) use ($pattern): void {
+                $q->where('name', 'ilike', $pattern)
+                    ->orWhere('brand', 'ilike', $pattern);
             });
         }
 

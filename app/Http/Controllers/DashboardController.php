@@ -9,6 +9,7 @@ use App\Services\RentalOperationService;
 use App\Services\RentalReportService;
 use App\Services\RentalScheduleService;
 use App\Services\VerificationQueue;
+use App\Support\SqlSearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -153,12 +154,12 @@ class DashboardController extends Controller
         }
 
         if (isset($validated['search']) && trim((string) $validated['search']) !== '') {
-            $search = trim((string) $validated['search']);
-            $query->where(function ($q) use ($search): void {
-                $q->where('rental_code', 'ilike', "%{$search}%")
-                    ->orWhereHas('car', function ($cq) use ($search): void {
-                        $cq->where('name', 'ilike', "%{$search}%")
-                            ->orWhere('plate_number', 'ilike', "%{$search}%");
+            $pattern = SqlSearch::containsPattern((string) $validated['search']);
+            $query->where(function ($q) use ($pattern): void {
+                $q->where('rental_code', 'ilike', $pattern)
+                    ->orWhereHas('car', function ($cq) use ($pattern): void {
+                        $cq->where('name', 'ilike', $pattern)
+                            ->orWhere('plate_number', 'ilike', $pattern);
                     });
             });
         }
