@@ -77,6 +77,14 @@ class RentalOperationService
             $reasons[] = 'Inspeksi pengambilan awal untuk pesanan ini sudah pernah dicatat.';
         }
 
+        // Bandingkan waktu referensi dengan jadwal pengambilan (pickup_at) dalam zona waktu WIB.
+        // lessThan() mengembalikan true jika waktu referensi masih lebih awal dari jadwal pengambilan.
+        //
+        // Kendaraan tidak boleh diserahkan kepada penyewa sebelum jadwal pengambilan yang disepakati.
+        if ($rental->pickup_at === null || $reference->lessThan(CarbonImmutable::instance($rental->pickup_at)->timezone(RentalScheduleService::TIMEZONE))) {
+            $reasons[] = 'Kendaraan belum dapat diambil sebelum jadwal pengambilan yang telah ditentukan.';
+        }
+
         if ($rental->return_at === null || $reference->greaterThanOrEqualTo(CarbonImmutable::instance($rental->return_at)->timezone(RentalScheduleService::TIMEZONE))) {
             $reasons[] = 'Batas pengembalian pesanan sudah terlewati sehingga serah-terima memerlukan penjadwalan ulang atau pembatalan.';
         }
