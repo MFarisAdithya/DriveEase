@@ -13,7 +13,7 @@ class PruneIdentityUploads extends Command
 
     public function handle(): int
     {
-        $disk = Storage::disk('local');
+        $disk = Storage::disk((string) config('filesystems.private_disk', 'local'));
         $count = 0;
         foreach ($disk->allFiles('identities_temp') as $path) {
             if ($disk->lastModified($path) < now()->subHours(48)->timestamp) {

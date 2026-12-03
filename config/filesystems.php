@@ -15,6 +15,11 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Disk privat menyimpan dokumen sensitif (KTP, SIM, bukti bayar, foto inspeksi).
+    // Di lingkungan lokal/pengujian nilainya default 'local'; di server cloud dapat
+    // diarahkan ke 's3' (misalnya bucket privat Supabase Storage) lewat variabel lingkungan.
+    'private_disk' => env('PRIVATE_FILESYSTEM_DISK', env('FILESYSTEM_DISK', 'local')),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

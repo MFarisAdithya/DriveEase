@@ -76,7 +76,7 @@ class VerificationController extends Controller
             foreach (['ktp', 'sim'] as $type) {
                 $field = "{$type}_image";
                 if ($request->hasFile($field) && ! $validator->errors()->has($field)) {
-                    $path = $request->file($field)->store('identities_temp', 'local');
+                    $path = $request->file($field)->store('identities_temp', $documents->diskName());
                     if (! $path || ! $documents->exists($path)) {
                         throw new RuntimeException('Gagal menyimpan unggahan sementara.');
                     }

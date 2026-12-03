@@ -13,16 +13,22 @@ use Throwable;
 
 class IdentityDocuments
 {
+    public function diskName(): string
+    {
+        // config('filesystems.private_disk') membaca nama disk privat aktif ('local' atau 's3').
+        return (string) config('filesystems.private_disk', 'local');
+    }
+
     public function exists(?string $path): bool
     {
-        return $path && Storage::disk('local')->exists($path);
+        return $path && Storage::disk($this->diskName())->exists($path);
     }
 
     public function delete(?string $path): void
     {
         if ($path) {
             try {
-                if (! Storage::disk('local')->delete($path)) {
+                if (! Storage::disk($this->diskName())->delete($path)) {
                     report(new RuntimeException('Gagal membersihkan berkas identitas.'));
                 }
             } catch (Throwable $exception) {
@@ -54,7 +60,7 @@ class IdentityDocuments
                     if (($file = $files[$field] ?? null) !== null) {
                         // Unggahan admin langsung ke disk privat, terpisah dari
                         // berkas sementara pada sesi portal pelanggan.
-                        $destination = $file->store('identities', 'local');
+                        $destination = $file->store('identities', $this->diskName());
                         if ($destination === false) {
                             throw new RuntimeException('Gagal menyimpan dokumen identitas.');
                         }
@@ -64,7 +70,7 @@ class IdentityDocuments
                     } elseif ($admin === null && $this->exists($temporary)) {
                         $destination = 'identities/'.Str::uuid().'.'.pathinfo($temporary, PATHINFO_EXTENSION);
                         $created[] = $destination;
-                        if (! Storage::disk('local')->copy($temporary, $destination) || ! $this->exists($destination)) {
+                        if (! Storage::disk($this->diskName())->copy($temporary, $destination) || ! $this->exists($destination)) {
                             throw new RuntimeException('Gagal menyimpan dokumen identitas.');
                         }
                         $old[] = $locked->{$field};

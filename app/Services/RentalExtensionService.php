@@ -294,8 +294,10 @@ class RentalExtensionService
         $fileExtension = $proofFile->getClientOriginalExtension() ?: 'jpg';
         $storedPath = 'payments/extensions/'.Str::uuid().'.'.$fileExtension;
 
+        $privateDisk = (string) config('filesystems.private_disk', 'local');
+
         // Simpan berkas di disk privat sebelum transaksi DB, dan hapus kembali apabila transaksi gagal.
-        if (! Storage::disk('local')->putFileAs('payments/extensions', $proofFile, basename($storedPath))) {
+        if (! Storage::disk($privateDisk)->putFileAs('payments/extensions', $proofFile, basename($storedPath))) {
             throw new RuntimeException('Gagal menyimpan bukti pembayaran perpanjangan ke penyimpanan privat.');
         }
 
@@ -368,12 +370,12 @@ class RentalExtensionService
                 return $lockedExtension->refresh();
             });
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($privateDisk)->delete($storedPath);
             throw $exception;
         }
 
         if (is_string($previousProofPath) && $previousProofPath !== '' && $previousProofPath !== $storedPath) {
-            Storage::disk('local')->delete($previousProofPath);
+            Storage::disk($privateDisk)->delete($previousProofPath);
         }
 
         return $updatedExtension;

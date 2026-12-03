@@ -37,9 +37,11 @@ class RentalPaymentService
         $extension = $proofFile->getClientOriginalExtension() ?: 'jpg';
         $storedPath = 'payments/booking/'.Str::uuid().'.'.$extension;
 
-        // Simpan bukti transfer di disk 'local' (penyimpanan privat) sebelum masuk transaksi DB.
+        $privateDisk = (string) config('filesystems.private_disk', 'local');
+
+        // Simpan bukti transfer di disk privat sebelum masuk transaksi DB.
         // Apabila penyimpanan DB gagal, blok catch menghapus berkas baru agar keadaan tetap bersih.
-        if (! Storage::disk('local')->putFileAs('payments/booking', $proofFile, basename($storedPath))) {
+        if (! Storage::disk($privateDisk)->putFileAs('payments/booking', $proofFile, basename($storedPath))) {
             throw new RuntimeException('Gagal menyimpan berkas bukti pembayaran ke penyimpanan privat.');
         }
 
@@ -126,7 +128,7 @@ class RentalPaymentService
                 return $payment;
             });
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($privateDisk)->delete($storedPath);
 
             throw $exception;
         }

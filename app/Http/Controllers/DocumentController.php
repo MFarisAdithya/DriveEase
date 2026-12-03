@@ -11,13 +11,19 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
+    private function privateDiskName(): string
+    {
+        return (string) config('filesystems.private_disk', 'local');
+    }
+
     /**
      * Securely serve customer identity document from private storage.
      */
-    public function showIdentity(Request $request, User $user, string $type): BinaryFileResponse|Response
+    public function showIdentity(Request $request, User $user, string $type): StreamedResponse|BinaryFileResponse|Response
     {
         // Must be authenticated
         $currentUser = $request->user();
@@ -41,11 +47,13 @@ class DocumentController extends Controller
         $imageField = $type === 'ktp' ? 'ktp_image' : 'sim_image';
         $path = $user->{$imageField};
 
-        if ((! $path || ! Storage::disk('local')->exists($path)) && $isOwner && session("temp_{$type}_image")) {
+        $disk = Storage::disk($this->privateDiskName());
+
+        if ((! $path || ! $disk->exists($path)) && $isOwner && session("temp_{$type}_image")) {
             $path = session("temp_{$type}_image");
         }
 
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $path || ! $disk->exists($path)) {
             abort(404, 'Dokumen identitas tidak ditemukan atau belum diunggah.');
         }
 
@@ -55,7 +63,7 @@ class DocumentController extends Controller
     /**
      * Securely serve a booking payment proof from private local storage (NFR-01).
      */
-    public function showPaymentProof(Request $request, RentalPayment $payment): BinaryFileResponse|Response
+    public function showPaymentProof(Request $request, RentalPayment $payment): StreamedResponse|BinaryFileResponse|Response
     {
         $payment->loadMissing('rental');
 
@@ -70,7 +78,7 @@ class DocumentController extends Controller
     /**
      * Securely serve an extension payment proof from private local storage (NFR-01).
      */
-    public function showExtensionPaymentProof(Request $request, RentalExtension $extension): BinaryFileResponse|Response
+    public function showExtensionPaymentProof(Request $request, RentalExtension $extension): StreamedResponse|BinaryFileResponse|Response
     {
         $extension->loadMissing('rental');
 
@@ -85,7 +93,7 @@ class DocumentController extends Controller
     /**
      * Sajikan foto bukti pembayaran tagihan tambahan secara privat hanya untuk pemilik atau admin (NFR-01, C-10, A-09).
      */
-    public function showAdditionalChargeProof(Request $request, Rental $rental): BinaryFileResponse|Response
+    public function showAdditionalChargeProof(Request $request, Rental $rental): StreamedResponse|BinaryFileResponse|Response
     {
         return $this->streamPrivateDocumentForOwnerOrAdmin(
             $request,
@@ -98,7 +106,7 @@ class DocumentController extends Controller
     /**
      * Sajikan foto kondisi inspeksi awal/akhir secara privat untuk admin, staf operasional, atau pemilik transaksi (NFR-01, S-03, S-04).
      */
-    public function showInspectionPhoto(Request $request, Inspection $inspection): BinaryFileResponse|Response
+    public function showInspectionPhoto(Request $request, Inspection $inspection): StreamedResponse|BinaryFileResponse|Response
     {
         $inspection->loadMissing('rental');
 
@@ -113,7 +121,7 @@ class DocumentController extends Controller
     /**
      * Sajikan bukti pendukung kerusakan kendaraan secara privat untuk admin, staf operasional, atau pemilik transaksi (NFR-01, A-09).
      */
-    public function showDamageEvidence(Request $request, Rental $rental): BinaryFileResponse|Response
+    public function showDamageEvidence(Request $request, Rental $rental): StreamedResponse|BinaryFileResponse|Response
     {
         return $this->streamPrivateDocumentForOwnerOrStaffOrAdmin(
             $request,
@@ -131,7 +139,7 @@ class DocumentController extends Controller
         int $ownerUserId,
         ?string $path,
         string $missingMessage
-    ): BinaryFileResponse|Response {
+    ): StreamedResponse|BinaryFileResponse|Response {
         $currentUser = $request->user();
         if (! $currentUser) {
             abort(403, 'Akses ditolak.');
@@ -146,7 +154,7 @@ class DocumentController extends Controller
             abort(403, 'Akses ditolak. Anda tidak berhak melihat dokumen pembayaran ini.');
         }
 
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $path || ! Storage::disk($this->privateDiskName())->exists($path)) {
             abort(404, $missingMessage);
         }
 
@@ -161,7 +169,7 @@ class DocumentController extends Controller
         int $ownerUserId,
         ?string $path,
         string $missingMessage
-    ): BinaryFileResponse|Response {
+    ): StreamedResponse|BinaryFileResponse|Response {
         $currentUser = $request->user();
         if (! $currentUser) {
             abort(403, 'Akses ditolak.');
@@ -175,7 +183,7 @@ class DocumentController extends Controller
             abort(403, 'Akses ditolak. Anda tidak berhak melihat dokumen inspeksi ini.');
         }
 
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $path || ! Storage::disk($this->privateDiskName())->exists($path)) {
             abort(404, $missingMessage);
         }
 
@@ -185,12 +193,16 @@ class DocumentController extends Controller
     /**
      * Alirkan berkas privat dengan header no-store agar peramban tidak menyimpan salinan cache.
      */
-    private function streamPrivateFile(string $path): BinaryFileResponse|Response
+    private function streamPrivateFile(string $path): StreamedResponse|BinaryFileResponse|Response
     {
-        $fullPath = Storage::disk('local')->path($path);
-        $mimeType = Storage::disk('local')->mimeType($path) ?? 'image/jpeg';
+        // Storage::disk() memilih driver disk privat sesuai konfigurasi ('local' atau 's3').
+        // Method response() mengalirkan isi berkas langsung dari stream penyimpanan sehingga
+        // tetap bekerja pada penyimpanan objek cloud (Supabase Storage S3) tanpa membutuhkan
+        // path berkas lokal di server.
+        $disk = Storage::disk($this->privateDiskName());
+        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
 
-        $response = response()->file($fullPath, [
+        $response = $disk->response($path, null, [
             'Content-Type' => $mimeType,
             'Pragma' => 'no-cache',
             'X-Content-Type-Options' => 'nosniff',

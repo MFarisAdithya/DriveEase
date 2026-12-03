@@ -27,6 +27,13 @@ class RentalOperationService
         private readonly RentalScheduleService $scheduleService,
     ) {}
 
+    private function privateDiskName(): string
+    {
+        // Nama disk privat diambil dari konfigurasi agar unggahan inspeksi
+        // dapat diarahkan ke 'local' (pengembangan) atau 's3' (Supabase Storage).
+        return (string) config('filesystems.private_disk', 'local');
+    }
+
     /**
      * Evaluasi apakah seluruh syarat serah-terima kendaraan terpenuhi saat ini (SYS-08, S-02, S-03).
      *
@@ -125,7 +132,7 @@ class RentalOperationService
         $extension = $photo->getClientOriginalExtension() ?: 'jpg';
         $storedPath = 'inspections/pickup/'.Str::uuid().'.'.$extension;
 
-        if (! Storage::disk('local')->putFileAs('inspections/pickup', $photo, basename($storedPath))) {
+        if (! Storage::disk($this->privateDiskName())->putFileAs('inspections/pickup', $photo, basename($storedPath))) {
             throw new RuntimeException('Gagal menyimpan foto inspeksi pengambilan ke penyimpanan privat.');
         }
 
@@ -208,7 +215,7 @@ class RentalOperationService
                 return $inspection;
             });
         } catch (UniqueConstraintViolationException|QueryException $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($this->privateDiskName())->delete($storedPath);
 
             $sqlState = $exception->errorInfo[0] ?? $exception->getCode();
             if ((string) $sqlState === '23505') {
@@ -219,7 +226,7 @@ class RentalOperationService
 
             throw $exception;
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($this->privateDiskName())->delete($storedPath);
 
             throw $exception;
         }
@@ -272,7 +279,7 @@ class RentalOperationService
         $extension = $photo->getClientOriginalExtension() ?: 'jpg';
         $storedPath = 'inspections/return/'.Str::uuid().'.'.$extension;
 
-        if (! Storage::disk('local')->putFileAs('inspections/return', $photo, basename($storedPath))) {
+        if (! Storage::disk($this->privateDiskName())->putFileAs('inspections/return', $photo, basename($storedPath))) {
             throw new RuntimeException('Gagal menyimpan foto inspeksi pengembalian ke penyimpanan privat.');
         }
 
@@ -443,7 +450,7 @@ class RentalOperationService
                 return $inspection;
             });
         } catch (UniqueConstraintViolationException|QueryException $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($this->privateDiskName())->delete($storedPath);
 
             $sqlState = $exception->errorInfo[0] ?? $exception->getCode();
             if ((string) $sqlState === '23505') {
@@ -454,7 +461,7 @@ class RentalOperationService
 
             throw $exception;
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($this->privateDiskName())->delete($storedPath);
 
             throw $exception;
         }

@@ -24,6 +24,13 @@ class RentalSettlementService
         private readonly RentalFinancialService $financialService,
     ) {}
 
+    private function privateDiskName(): string
+    {
+        // Nama disk privat diambil dari konfigurasi agar bukti kerusakan dan
+        // pelunasan tagihan tambahan tersimpan di disk aktif ('local' atau 's3').
+        return (string) config('filesystems.private_disk', 'local');
+    }
+
     /**
      * Periksa denda otomatis serta tetapkan biaya BBM dan kerusakan dengan alasan dan bukti pendukung (A-09, SYS-11).
      *
@@ -73,7 +80,7 @@ class RentalSettlementService
         if ($damageEvidence !== null) {
             $ext = $damageEvidence->getClientOriginalExtension() ?: 'jpg';
             $storedEvidencePath = 'inspections/damage/'.Str::uuid().'.'.$ext;
-            if (! Storage::disk('local')->putFileAs('inspections/damage', $damageEvidence, basename($storedEvidencePath))) {
+            if (! Storage::disk($this->privateDiskName())->putFileAs('inspections/damage', $damageEvidence, basename($storedEvidencePath))) {
                 throw new RuntimeException('Gagal menyimpan bukti foto kerusakan ke penyimpanan privat.');
             }
         }
@@ -192,14 +199,14 @@ class RentalSettlementService
             });
         } catch (Throwable $exception) {
             if ($storedEvidencePath !== null) {
-                Storage::disk('local')->delete($storedEvidencePath);
+                Storage::disk($this->privateDiskName())->delete($storedEvidencePath);
             }
 
             throw $exception;
         }
 
         if (is_string($previousEvidencePath) && $previousEvidencePath !== '' && $previousEvidencePath !== $storedEvidencePath) {
-            Storage::disk('local')->delete($previousEvidencePath);
+            Storage::disk($this->privateDiskName())->delete($previousEvidencePath);
         }
 
         return $updatedRental;
@@ -222,7 +229,7 @@ class RentalSettlementService
         $ext = $proofFile->getClientOriginalExtension() ?: 'jpg';
         $storedPath = 'payments/additional/'.Str::uuid().'.'.$ext;
 
-        if (! Storage::disk('local')->putFileAs('payments/additional', $proofFile, basename($storedPath))) {
+        if (! Storage::disk($this->privateDiskName())->putFileAs('payments/additional', $proofFile, basename($storedPath))) {
             throw new RuntimeException('Gagal menyimpan bukti pembayaran tagihan tambahan ke penyimpanan privat.');
         }
 
@@ -275,13 +282,13 @@ class RentalSettlementService
                 return $lockedRental->refresh();
             });
         } catch (Throwable $exception) {
-            Storage::disk('local')->delete($storedPath);
+            Storage::disk($this->privateDiskName())->delete($storedPath);
 
             throw $exception;
         }
 
         if (is_string($previousProofPath) && $previousProofPath !== '' && $previousProofPath !== $storedPath) {
-            Storage::disk('local')->delete($previousProofPath);
+            Storage::disk($this->privateDiskName())->delete($previousProofPath);
         }
 
         return $updatedRental;

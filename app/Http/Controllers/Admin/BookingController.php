@@ -252,7 +252,7 @@ class BookingController extends Controller
             // Simpan kedua path sebelum membuat baris pelanggan agar antrean verifikasi
             // tidak menerima catatan yang kehilangan salah satu berkasnya.
             foreach (['ktp_image', 'sim_image'] as $field) {
-                $path = $validated[$field]->store('identities', 'local');
+                $path = $validated[$field]->store('identities', $documents->diskName());
                 if ($path === false) {
                     throw new RuntimeException('Gagal menyimpan dokumen walk-in.');
                 }
