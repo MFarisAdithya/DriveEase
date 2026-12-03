@@ -1,0 +1,74 @@
+services:
+  - type: web
+    name: driveease
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: DriveEase
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_FORCE_HTTPS
+        value: "true"
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_URL
+        sync: false
+      - key: FILESYSTEM_DISK
+        value: s3
+      - key: PRIVATE_FILESYSTEM_DISK
+        value: s3
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+      - key: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - key: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+      - key: AWS_ENDPOINT
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        sync: false
+      - key: AWS_BUCKET
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: PRODUCTION_ADMIN_NAME
+        value: Admin DriveEase
+      - key: PRODUCTION_ADMIN_EMAIL
+        sync: false
+      - key: PRODUCTION_ADMIN_PASSWORD
+        sync: false
+      - key: PRODUCTION_SEED_INITIAL_FLEET
+        value: "true"
+      - key: RUN_SCHEDULER
+        value: "true"
+      - key: MAIL_MAILER
+        value: log
