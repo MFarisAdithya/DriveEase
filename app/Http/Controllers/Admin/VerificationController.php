@@ -8,6 +8,7 @@ use App\Services\IdentityDocuments;
 use App\Services\RentalIdentityService;
 use App\Services\RentalScheduleService;
 use App\Services\VerificationQueue;
+use App\Support\SqlSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,9 +37,10 @@ class VerificationController extends Controller
         // Jika kata kunci pencarian diisi, bungkus filter ilike pada name/email dalam closure
         // supaya kondisi OR tetap terisolasi di dalam filter status antrean yang dipilih.
         if ($search !== '') {
-            $activeQuery->where(function ($query) use ($search): void {
-                $query->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('email', 'ilike', "%{$search}%");
+            $pattern = SqlSearch::containsPattern($search);
+            $activeQuery->where(function ($query) use ($pattern): void {
+                $query->where('name', 'ilike', $pattern)
+                    ->orWhere('email', 'ilike', $pattern);
             });
         }
 

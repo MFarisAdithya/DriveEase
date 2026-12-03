@@ -8,6 +8,7 @@ use App\Models\CarType;
 use App\Models\Rental;
 use App\Services\RentalOperationService;
 use App\Services\RentalScheduleService;
+use App\Support\SqlSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,13 +41,13 @@ class CarController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = trim((string) $request->search);
+            $pattern = SqlSearch::containsPattern((string) $request->search);
             // Closure di dalam where() membungkus kondisi OR dengan tanda kurung SQL
             // agar filter pencarian tetap terikat bersama filter status dan kategori.
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', "%{$search}%")
-                    ->orWhere('brand', 'ilike', "%{$search}%")
-                    ->orWhere('plate_number', 'ilike', "%{$search}%");
+            $query->where(function ($q) use ($pattern) {
+                $q->where('name', 'ilike', $pattern)
+                    ->orWhere('brand', 'ilike', $pattern)
+                    ->orWhere('plate_number', 'ilike', $pattern);
             });
         }
 
