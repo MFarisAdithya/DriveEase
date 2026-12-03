@@ -34,7 +34,7 @@ class SecurityHardeningTest extends TestCase
         $customer->update($this->payload() + ['ktp_image' => 'identities/old-ktp.jpg', 'sim_image' => 'identities/old-sim.jpg']);
         $disk = Storage::disk('local');
         $mock = Mockery::mock($disk)->makePartial();
-        $mock->shouldReceive('copy')->once()->andReturn(false);
+        $mock->shouldReceive('writeStream')->once()->andReturn(false);
         Storage::set('local', $mock);
         $this->actingAs($customer)->post(route('customer.verification.store'), $this->payload() + ['ktp_image' => UploadedFile::fake()->image('new.jpg')])->assertSessionHas('error');
         $this->assertSame('identities/old-ktp.jpg', $customer->fresh()->ktp_image);
@@ -70,6 +70,24 @@ class SecurityHardeningTest extends TestCase
         $this->actingAs($this->customer())->post(route('customer.verification.store'), $this->payload() + ['ktp_image' => UploadedFile::fake()->image('ktp.jpg'), 'sim_image' => UploadedFile::fake()->image('sim.jpg')])->assertSessionHas('success');
         $this->assertSame([], Storage::allFiles('identities_temp'));
         $this->assertCount(2, Storage::allFiles('identities'));
+    }
+
+    public function test_identity_submission_does_not_rely_on_storage_copy(): void
+    {
+        $disk = Storage::disk('local');
+        $mock = Mockery::mock($disk)->makePartial();
+        $mock->shouldNotReceive('copy');
+        Storage::set('local', $mock);
+
+        $this->actingAs($this->customer())
+            ->post(route('customer.verification.store'), $this->payload() + [
+                'ktp_image' => UploadedFile::fake()->image('ktp.jpg'),
+                'sim_image' => UploadedFile::fake()->image('sim.jpg'),
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame([], $disk->allFiles('identities_temp'));
+        $this->assertCount(2, $disk->allFiles('identities'));
     }
 
     public function test_replacing_invalid_submission_cleans_previous_temporary_file(): void

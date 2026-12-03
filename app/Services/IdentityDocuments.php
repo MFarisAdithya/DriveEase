@@ -70,7 +70,7 @@ class IdentityDocuments
                     } elseif ($admin === null && $this->exists($temporary)) {
                         $destination = 'identities/'.Str::uuid().'.'.pathinfo($temporary, PATHINFO_EXTENSION);
                         $created[] = $destination;
-                        if (! Storage::disk($this->diskName())->copy($temporary, $destination) || ! $this->exists($destination)) {
+                        if (! $this->copyTemporaryFile($temporary, $destination) || ! $this->exists($destination)) {
                             throw new RuntimeException('Gagal menyimpan dokumen identitas.');
                         }
                         $old[] = $locked->{$field};
@@ -104,6 +104,35 @@ class IdentityDocuments
         foreach (['ktp', 'sim'] as $type) {
             $this->delete(session("temp_{$type}_image"));
             session()->forget(["temp_{$type}_image", "temp_{$type}_image_name"]);
+        }
+    }
+
+    /**
+     * Salin berkas unggahan sementara ke lokasi permanen menggunakan stream agar
+     * kompatibel dengan driver S3 seperti Supabase Storage tanpa panggilan GetObjectAcl.
+     */
+    private function copyTemporaryFile(string $temporary, string $destination): bool
+    {
+        // Storage::disk() mengambil adapter disk privat aktif ('local' atau 's3').
+        // readStream() membuka aliran baca berkas sementara dari disk privat tanpa
+        // memuat seluruh isi berkas ke memori dan tanpa membaca metadata ACL objek.
+        $disk = Storage::disk($this->diskName());
+        $stream = $disk->readStream($temporary);
+
+        // Jika stream gagal dibuka (tidak berupa resource), hentikan proses salin
+        // dan kembalikan false agar transaksi database melakukan rollback dengan aman.
+        if (! is_resource($stream)) {
+            return false;
+        }
+
+        // Blok try/finally menjamin resource stream selalu ditutup meskipun writeStream()
+        // gagal atau melempar exception, sehingga tidak terjadi kebocoran file descriptor.
+        try {
+            return (bool) $disk->writeStream($destination, $stream);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
         }
     }
 }
