@@ -108,7 +108,7 @@ class DriveEaseProgress1Test extends TestCase
 
         $dashboardResponse = $this->actingAs($customer)->get('/customer/dashboard');
         $dashboardResponse->assertStatus(200);
-        $dashboardResponse->assertSee('id="pesanan"', false)->assertSee('Katalog mobil')->assertSee('Buat Pemesanan');
+        $dashboardResponse->assertSee('id="pesanan"', false)->assertSee('Katalog mobil')->assertSee('Lengkapi Identitas')->assertDontSee('Total Transaksi');
     }
 
     public function test_registration_resumes_selected_car_through_identity_form(): void

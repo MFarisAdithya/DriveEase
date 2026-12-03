@@ -37,7 +37,7 @@
                     <svg class="w-3.5 h-3.5 text-warning animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    Menunggu Verifikasi
+                    {{ $user->hasSubmittedDocuments() ? 'Sedang diperiksa' : 'Dokumen belum lengkap' }}
                 </span>
             @endif
         </div>
@@ -54,11 +54,11 @@
             <div>
                 <h4 class="text-base font-bold text-success">Identitas Anda Telah Diverifikasi</h4>
                 <p class="text-sm text-success mt-1">
-                    Dokumen identitas Anda telah disetujui pada {{ $user->verified_at ? $user->verified_at->translatedFormat('d F Y H:i') : '-' }}. Akun Anda memiliki akses penuh untuk melakukan pemesanan kendaraan.
+                    KTP dan SIM Anda sudah disetujui@if ($user->verified_at) pada {{ $user->verified_at->translatedFormat('d F Y H:i') }} WIB@endif.
                 </p>
                 <div class="mt-3">
-                    <a href="{{ route('customer.dashboard') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-success underline hover:text-success">
-                        Kembali pilih armada kendaraan &rarr;
+                    <a href="{{ route('cars.index') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-success underline hover:text-success">
+                        Cari mobil &rarr;
                     </a>
                 </div>
             </div>
@@ -90,7 +90,7 @@
             <div>
                 <h4 class="text-base font-bold text-warning">Dokumen Sedang Ditinjau Admin</h4>
                 <p class="text-sm text-warning mt-1">
-                    Dokumen Anda telah kami terima dan sedang dalam proses verifikasi manual oleh petugas. Anda tetap dapat memperbarui informasi di bawah jika terdapat kesalahan.
+                    Anda sudah bisa memesan dan membayar selama pemeriksaan berlangsung. <a href="{{ route('cars.index') }}" class="font-semibold underline">Cari mobil</a>
                 </p>
             </div>
         </div>
@@ -125,10 +125,6 @@
             <div>
                 <span class="text-muted block font-medium">Nomor Telepon</span>
                 <span class="text-sm font-semibold text-ink mt-0.5 block">{{ $user->phone ?? '-' }}</span>
-            </div>
-            <div>
-                <span class="text-muted block font-medium">Status Akun</span>
-                <span class="text-sm font-semibold capitalize text-ink mt-0.5 block">{{ ['pending' => 'Menunggu peninjauan', 'verified' => 'Disetujui', 'rejected' => 'Ditolak'][$user->verification_status] ?? 'Belum tersedia' }}</span>
             </div>
         </div>
     </div>
@@ -205,7 +201,6 @@
                                     </div>
                                     <div>
                                         <p class="text-xs font-semibold text-success">Foto KTP telah tersimpan aman</p>
-                                        <p class="text-[11px] text-success font-mono">{{ session('temp_ktp_image_name', basename($user->ktp_image ?? 'Foto KTP Tersimpan')) }}</p>
                                     </div>
                                 </div>
                                 @if ($user->ktp_image || session('temp_ktp_image'))
@@ -272,7 +267,6 @@
                                     </div>
                                     <div>
                                         <p class="text-xs font-semibold text-success">Foto SIM telah tersimpan aman</p>
-                                        <p class="text-[11px] text-success font-mono">{{ session('temp_sim_image_name', basename($user->sim_image ?? 'Foto SIM Tersimpan')) }}</p>
                                     </div>
                                 </div>
                                 @if ($user->sim_image || session('temp_sim_image'))
@@ -288,7 +282,7 @@
                 <!-- Privacy & Consent Notice -->
                 <div class="p-4 bg-surface-raised rounded-lg border border-line text-xs text-muted space-y-1">
                     <p class="font-semibold text-ink">Perlindungan Kerahasiaan Dokumen:</p>
-                    <p>File KTP dan SIM Anda disimpan di direktori privat terenkripsi yang tidak dapat diakses secara publik. Hanya Administrator yang berwenang dan Anda sendiri yang dapat melihat dokumen ini untuk keperluan validasi rental.</p>
+                    <p>Hanya Anda dan admin yang berwenang dapat melihat foto KTP dan SIM Anda.</p>
                 </div>
 
                 <!-- Submit Button -->

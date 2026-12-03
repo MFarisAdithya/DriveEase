@@ -10,7 +10,11 @@
             <p class="text-sm text-muted mt-1">Selamat Datang, {{ $user->name }}.</p>
         </div>
         <div class="flex justify-end">
-            <a href="{{ route('customer.bookings.create') }}" class="ui-button">Buat Pemesanan</a>
+            @if ($user->canMakeReservation())
+                <a href="{{ route('customer.bookings.create') }}" class="ui-button">Buat Pemesanan</a>
+            @else
+                <a href="{{ route('cars.index') }}" class="ui-button ui-secondary">Lihat mobil</a>
+            @endif
         </div>
     </header>
 
@@ -27,7 +31,7 @@
                         <h3 class="text-sm font-bold text-success">Akun Terverifikasi</h3>
                     </div>
                     <p class="text-xs text-success mt-0.5">
-                        Identitas KTP &amp; SIM Anda telah disetujui. Anda memenuhi syarat penuh untuk melakukan reservasi rental kendaraan.
+                        KTP dan SIM Anda sudah disetujui.
                     </p>
                 </div>
             </div>
@@ -53,7 +57,7 @@
                     <p class="text-[11px] text-danger mt-0.5">Silakan perbaiki data atau unggah ulang foto identitas yang lebih jelas untuk melanjutkan.</p>
                 </div>
             </div>
-            <a href="{{ route('customer.verification.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-danger-action hover:bg-danger-action text-ink text-xs font-bold rounded-lg shadow-sm transition-colors shrink-0 self-end sm:self-center">
+            <a href="{{ route('customer.verification.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-danger-action hover:bg-danger-action text-white text-xs font-bold rounded-lg shadow-sm transition-colors shrink-0 self-end sm:self-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
@@ -73,7 +77,7 @@
                         <h3 class="text-sm font-bold text-warning">Menunggu Verifikasi</h3>
                     </div>
                     <p class="text-xs text-warning mt-0.5">
-                        Dokumen identitas Anda sedang ditinjau manual oleh tim administrator kami. Mohon tunggu proses validasi.
+                        Kami sedang memeriksa dokumen Anda. Anda sudah bisa memesan dan membayar.
                     </p>
                 </div>
             </div>
@@ -97,32 +101,12 @@
                 </div>
             </div>
             <a href="{{ route('customer.verification.create') }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-info-surface hover:bg-info-surface text-ink text-xs font-bold rounded-lg shadow-sm transition-colors shrink-0 self-end sm:self-center">
-                Unggah Dokumen Verifikasi &rarr;
+                Lengkapi Identitas &rarr;
             </a>
         </div>
     @endif
 
     @if (isset($customerSummary))
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-surface rounded-xl border border-line p-4 shadow-sm">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Pesanan Aktif</span>
-                <p class="text-2xl font-bold text-ink mt-1">{{ $customerSummary['active_count'] }}</p>
-            </div>
-            <div class="bg-surface rounded-xl border border-line p-4 shadow-sm">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-warning">Butuh Tindakan</span>
-                <p class="text-2xl font-bold text-warning mt-1">{{ $customerSummary['action_needed_count'] }}</p>
-            </div>
-            <div class="bg-surface rounded-xl border border-line p-4 shadow-sm">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-success">Transaksi Selesai</span>
-                <p class="text-2xl font-bold text-success mt-1">{{ $customerSummary['completed_count'] }}</p>
-            </div>
-            <a href="{{ route('customer.dashboard') }}#pesanan" class="bg-surface rounded-xl border border-line p-4 shadow-sm hover:border-action transition-colors block">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Total Transaksi</span>
-                <p class="text-2xl font-bold text-ink mt-1">{{ $customerSummary['total_count'] }}</p>
-                <span class="text-[11px] font-semibold text-link">Buka riwayat &rarr;</span>
-            </a>
-        </section>
-
         @if ($customerSummary['action_items']->isNotEmpty())
             <section role="alert" class="rounded-xl border border-warning-line bg-warning-surface p-5 space-y-2 text-xs">
                 <h3 class="text-sm font-bold text-warning">Pemberitahuan yang Membutuhkan Tindakan Anda</h3>

@@ -103,23 +103,23 @@
                         </h1>
 
                         <p class="mt-5 text-[15px] sm:text-base text-[#4A5E72] leading-relaxed max-w-[410px]">
-                            Temukan berbagai pilihan mobil dan motor, proses cepat, aman, dan terpercaya.
+                            Sewa mobil lepas kunci. Pilih mobil dan jadwal yang sesuai dengan perjalanan Anda.
                         </p>
 
                         <!-- Action Buttons -->
                         <div class="mt-8 flex flex-wrap items-center gap-3.5">
-                            <a href="{{ route('login') }}"
-                               class="driveease-btn-sheen inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FF6454] hover:bg-[#EE5242] active:scale-[0.98] text-white text-sm font-semibold shadow-[0_10px_24px_rgba(255,100,84,0.32)] transition-all duration-150">
+                            <a href="{{ route('cars.index') }}"
+                               class="driveease-btn-sheen inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FF6454] hover:bg-[#EE5242] active:scale-[0.98] text-[#0B2840] text-sm font-semibold shadow-[0_10px_24px_rgba(255,100,84,0.32)] transition-all duration-150">
                                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
                                 </svg>
-                                <span>Sewa Sekarang</span>
+                                <span>Cari Mobil</span>
                                 <span aria-hidden="true">&rarr;</span>
                             </a>
 
-                            <a href="{{ route('cars.index') }}"
+                            <a href="#cara-sewa"
                                class="inline-flex items-center justify-center px-7 py-3.5 rounded-full border-[1.5px] border-[#0B2840] bg-white/75 hover:bg-white active:scale-[0.98] text-[#0B2840] text-sm font-semibold shadow-xs transition-all duration-150">
-                                Lihat Kendaraan
+                                Cara Sewa
                             </a>
                         </div>
 
@@ -135,7 +135,7 @@
                                         <path d="M17.5 20.5L19.5 22.5L23.5 18.5" stroke="#FF6454" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
                                 </div>
-                                <span class="text-xs font-bold leading-tight text-[#0B2840]">Booking<br>Mudah</span>
+                                <span class="text-xs font-bold leading-tight text-[#0B2840]">Mudah<br>Dipesan</span>
                             </div>
 
                             <div class="flex items-center gap-2.5">
@@ -198,7 +198,7 @@
                     Standar Rental Modern yang Aman, Jelas, dan Terstruktur
                 </h2>
                 <p class="mt-3 text-base text-[#4A5E72] leading-relaxed">
-                    Setiap unit kendaraan, dokumen pelanggan, hingga status ketersediaan terkelola secara rapi dalam satu sistem terintegrasi.
+                    Periksa jadwal, bandingkan tarif, dan pantau pesanan Anda.
                 </p>
             </div>
 
@@ -233,14 +233,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                             </svg>
                         </div>
-                        <h3 class="mt-5 text-xl font-bold text-[#0B2840]">Penyimpanan KTP &amp; SIM Privat</h3>
+                        <h3 class="mt-5 text-xl font-bold text-[#0B2840]">Kerahasiaan KTP dan SIM</h3>
                         <p class="mt-2.5 text-sm text-[#4A5E72] leading-relaxed">
-                            Foto dokumen identitas pelanggan (KTP 16 digit &amp; SIM 14 digit) disimpan terisolasi di private storage dengan otorisasi akses ketat.
+                            Foto identitas digunakan untuk memeriksa kelengkapan dokumen sewa.
                         </p>
                     </div>
                     <div class="mt-6 text-xs font-bold text-[#0B2840] flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#FF6454]"></span>
-                        Terproteksi Otorisasi Role
+                        Akses dokumen terbatas
                     </div>
                 </div>
 
@@ -267,7 +267,7 @@
                         </div>
                         <h3 class="mt-5 text-xl font-bold text-[#0B2840]">Proses Verifikasi &amp; Perbaikan Cepat</h3>
                         <p class="mt-2.5 text-sm text-[#4A5E72] leading-relaxed">
-                            Status verifikasi langsung tampil di dasbor pelanggan. Jika terdapat kekurangan berkas, alasan penolakan ditampilkan jelas untuk dikirim ulang seketika.
+                            Lihat hasil pemeriksaan di Beranda. Jika dokumen perlu diperbaiki, ikuti alasan yang tercantum.
                         </p>
                     </div>
                     <div class="shrink-0">
@@ -356,7 +356,7 @@
                                 <span class="text-xs text-[#9ADAF6]">/ hari</span>
                             </div>
                             <a href="{{ route('cars.show', $car) }}"
-                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF6454] hover:bg-[#EE5242] text-white text-xs font-bold transition-colors">
+                               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FF6454] hover:bg-[#EE5242] text-[#0B2840] text-xs font-bold transition-colors">
                                 Detail &rarr;
                             </a>
                         </div>
@@ -393,18 +393,18 @@
                 </div>
 
                 <div class="rounded-3xl border border-[#D8EAF5] bg-[#F8FCFF] p-8 relative">
-                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#369CC7] text-white font-extrabold text-sm">02</span>
-                    <h3 class="mt-5 text-lg font-bold text-[#0B2840]">Verifikasi Tim Admin</h3>
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#369CC7] text-[#0B2840] font-extrabold text-sm">02</span>
+                    <h3 class="mt-5 text-lg font-bold text-[#0B2840]">Pilih Mobil dan Bayar</h3>
                     <p class="mt-2 text-sm text-[#4A5E72] leading-relaxed">
-                        Administrator memeriksa kecocokan data secara privat. Status akun langsung terbarui di dasbor pelanggan Anda.
+                        Setelah dokumen lengkap, Anda bisa memesan dan membayar sambil menunggu pemeriksaan identitas.
                     </p>
                 </div>
 
                 <div class="rounded-3xl border border-[#D8EAF5] bg-[#F8FCFF] p-8 relative">
-                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#FF6454] text-white font-extrabold text-sm">03</span>
-                    <h3 class="mt-5 text-lg font-bold text-[#0B2840]">Pilih Unit &amp; Siap Jalan</h3>
+                    <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#FF6454] text-[#0B2840] font-extrabold text-sm">03</span>
+                    <h3 class="mt-5 text-lg font-bold text-[#0B2840]">Ambil Mobil</h3>
                     <p class="mt-2 text-sm text-[#4A5E72] leading-relaxed">
-                        Setelah terverifikasi, pilih armada yang tersedia sesuai kapasitas dan transmisi yang Anda butuhkan.
+                        Pesanan dikonfirmasi setelah identitas disetujui dan pembayaran lunas. Ambil mobil sesuai jadwal yang dikonfirmasi.
                     </p>
                 </div>
             </div>
@@ -425,13 +425,13 @@
                         Siap Sewa Kendaraan Tanpa Ribet Bersama DriveEase?
                     </h2>
                     <p class="mt-3 text-sm sm:text-base text-[#B6DFED]">
-                        Masuk ke portal pelanggan atau lihat seluruh katalog kendaraan yang siap disewa hari ini.
+                        Lihat mobil dan pilih waktu pengambilan Anda.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3.5 shrink-0">
                     <a href="{{ route('register') }}"
-                       class="driveease-btn-sheen inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#FF6454] hover:bg-[#EE5242] text-white text-sm font-bold shadow-[0_10px_24px_rgba(255,100,84,0.35)] transition-all">
+                       class="driveease-btn-sheen inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#FF6454] hover:bg-[#EE5242] text-[#0B2840] text-sm font-bold shadow-[0_10px_24px_rgba(255,100,84,0.35)] transition-all">
                         Daftar Sekarang &rarr;
                     </a>
                     <a href="{{ route('cars.index') }}"
@@ -462,7 +462,7 @@
                 <div class="flex items-center gap-3">
                     <span class="font-bold text-white text-sm tracking-tight">DriveEase</span>
                     <span class="text-white/30">&bull;</span>
-                    <span>&copy; {{ date('Y') }} Sistem Informasi Manajemen Rental Kendaraan.</span>
+                    <span>&copy; {{ date('Y') }} DriveEase · Sewa mobil lepas kunci.</span>
                 </div>
                 <div class="flex items-center gap-5 font-medium">
                     <a href="{{ route('cars.index') }}" class="hover:text-white transition-colors">Katalog</a>

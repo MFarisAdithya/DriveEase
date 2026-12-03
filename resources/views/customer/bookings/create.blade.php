@@ -14,7 +14,7 @@
 
     @if (! ($hasValidPaymentAccount ?? true))
         <div role="alert" class="rounded-xl border border-warning-line bg-warning-surface p-4 text-xs text-warning">
-            <strong>Rekening tujuan pembayaran belum siap.</strong> Admin belum mengonfigurasi rekening tujuan pembayaran yang valid sehingga pemesanan baru sementara tidak dapat diproses.
+            <strong>Rekening tujuan pembayaran belum siap.</strong> Pemesanan sementara belum tersedia. Silakan hubungi admin.
         </div>
     @endif
 

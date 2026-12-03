@@ -25,7 +25,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
             <div>
                 <h1 class="text-xl font-bold text-ink">{{ $rental->car?->name ?? 'Kendaraan' }}</h1>
-                <p class="text-xs text-muted mt-0.5">{{ $rental->car?->brand }} &middot; {{ $rental->car?->plate_number }} &middot; {{ $rental->channelLabel() }}</p>
+                <p class="text-xs text-muted mt-0.5">{{ $rental->car?->brand }} &middot; {{ $rental->car?->plate_number }}</p>
             </div>
             <div class="flex flex-wrap gap-2 text-xs font-semibold">
                 <span class="px-3 py-1 rounded-full bg-surface-hover text-ink">{{ $rental->rentalStatusLabel() }}</span>
@@ -128,8 +128,8 @@
                 </div>
                 <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
-                        <dt class="text-muted">Nomor Pesanan &amp; Kanal</dt>
-                        <dd class="font-mono font-bold text-ink">{{ $rental->rental_code }} ({{ $rental->channelLabel() }})</dd>
+                        <dt class="text-muted">Nomor pesanan</dt>
+                        <dd class="font-mono font-bold text-ink">{{ $rental->rental_code }}</dd>
                     </div>
                     <div>
                         <dt class="text-muted">Tanggal Verifikasi Lunas</dt>
@@ -142,15 +142,6 @@
                     <div>
                         <dt class="text-muted">Total Dana Dibayar</dt>
                         <dd class="font-bold text-ink">Rp {{ number_format((float) $rental->paid_amount + (float) $rental->additional_charge_paid_amount, 0, ',', '.') }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted">Status Pengembalian Dana (Refund)</dt>
-                        <dd class="font-semibold text-ink">
-                            {{ $rental->refundStatusLabel() }}
-                            @if ((float) $rental->refund_amount > 0)
-                                (Rp {{ number_format((float) $rental->refund_amount, 0, ',', '.') }})
-                            @endif
-                        </dd>
                     </div>
                 </dl>
             </div>
@@ -175,7 +166,7 @@
                                 @endif
                             </div>
                             <a href="{{ route('documents.payment.show', $payment) }}" target="_blank" class="rounded-lg border border-field-line bg-surface px-3 py-1.5 font-semibold text-link hover:underline">
-                                Lihat Bukti Privat
+                                Lihat bukti pembayaran
                             </a>
                         </li>
                     @endforeach
@@ -197,23 +188,44 @@
 
         @if ($rental->refund_amount > 0 || $rental->refund_status !== \App\Models\Rental::REFUND_NONE || $rental->cancellation_requested_at)
             <div class="rounded-xl border border-line bg-surface-raised p-5 text-xs space-y-1.5">
-                <h2 class="text-sm font-bold text-ink">Informasi Pengembalian Dana (Refund)</h2>
+                <h2 class="text-sm font-bold text-ink">Pembatalan dan pengembalian dana</h2>
                 @if ($rental->cancellation_requested_at)
                     <p>Pengajuan pembatalan dikirim pada {{ $rental->cancellation_requested_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB: "{{ $rental->cancellation_request_reason }}"</p>
                 @endif
-                <p>Status Refund: <strong>{{ $rental->refundStatusLabel() }}</strong> ({{ $rental->refund_percentage }}%)</p>
-                <p>Nominal Refund: <strong>Rp {{ number_format((float) $rental->refund_amount, 0, ',', '.') }}</strong></p>
+                @if ($rental->cancellation_requested_at && ! $rental->cancelled_at && in_array($rental->rental_status, ['pending', 'confirmed'], true))
+                    <p>Pengajuan menunggu keputusan admin.</p>
+                    @php
+                        // Histori menyimpan estimasi saat pengajuan. Gunakan nilai pesanan
+                        // sebagai cadangan untuk transaksi lama yang belum memiliki catatan ini.
+                        $estimate = $rental->histories->firstWhere('action', 'cancellation_requested')?->metadata;
+                    @endphp
+                    <p>Estimasi pengembalian dana ({{ $estimate['estimated_refund_percentage'] ?? $rental->refund_percentage }}%) <strong>Rp {{ number_format((float) ($estimate['estimated_refund_amount'] ?? $rental->refund_amount), 0, ',', '.') }}</strong></p>
+                @else
+                    @if ($rental->cancelled_at)
+                        <p>Pesanan dibatalkan pada {{ $rental->cancelled_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB.</p>
+                    @endif
+                    <p>Hak pengembalian dana <strong>Rp {{ number_format((float) $rental->refund_amount, 0, ',', '.') }}</strong></p>
+                @endif
+                @if ($rental->refund_realized_amount > 0)
+                    <p>Sudah ditransfer <strong>Rp {{ number_format((float) $rental->refund_realized_amount, 0, ',', '.') }}</strong></p>
+                @endif
+                @if ($rental->refund_status === \App\Models\Rental::REFUND_PENDING && $rental->pendingRefundBalance() > 0)
+                    <p>Menunggu transfer <strong>Rp {{ number_format($rental->pendingRefundBalance(), 0, ',', '.') }}</strong></p>
+                @endif
                 @if ($rental->refund_transferred_at)
                     <p>Tanggal Transfer: <strong>{{ $rental->refund_transferred_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</strong> &middot; Referensi: <strong class="font-mono">{{ $rental->refund_reference }}</strong></p>
                 @endif
             </div>
         @endif
 
+        @if (in_array($rental->rental_status, ['pending', 'confirmed', 'picked_up'], true) || $rental->extensions->isNotEmpty() || $rental->changeRequests->isNotEmpty())
+        <details class="rounded-xl border border-line p-4 space-y-4" @if ($errors->any() || $rental->changeRequests->contains('status', \App\Models\RentalChangeRequest::STATUS_PENDING_CUSTOMER) || $rental->extensions->contains(fn ($extension) => $extension->isOpen())) open @endif>
+            <summary class="cursor-pointer text-sm font-bold">Kelola Pesanan</summary>
         @if (! $rental->canBeCancelledUnpaid() && in_array($rental->rental_status, [\App\Models\Rental::STATUS_PENDING, \App\Models\Rental::STATUS_CONFIRMED], true) && $rental->cancellation_requested_at === null)
             <form method="POST" action="{{ route('customer.bookings.request-cancellation', $rental) }}" class="rounded-xl border border-line bg-surface-raised p-5 space-y-3">
                 @csrf
                 <h2 class="text-sm font-bold text-ink">Ajukan Pembatalan Pesanan</h2>
-                <p class="text-xs text-muted">Kebijakan refund pelanggan: &ge; 48 jam (100%), 24 s.d. &lt; 48 jam (75%), 6 s.d. &lt; 24 jam (50%), &lt; 6 jam (0%).</p>
+                <p class="text-xs text-muted">Pengembalian dana berdasarkan waktu sebelum pengambilan: &ge; 48 jam (100%), 24 s.d. &lt; 48 jam (75%), 6 s.d. &lt; 24 jam (50%), &lt; 6 jam (0%).</p>
                 <div>
                     <label for="cancellation_request_reason" class="block text-xs font-semibold text-ink mb-1">Alasan Pengajuan Pembatalan</label>
                     <input id="cancellation_request_reason" name="cancellation_request_reason" required minlength="5" placeholder="Jelaskan alasan pembatalan pesanan Anda" class="w-full rounded-lg border border-field-line bg-surface p-2 text-xs">
@@ -339,7 +351,7 @@
                         @endif
                         @if ($extension->refund_status !== \App\Models\RentalExtension::REFUND_NONE || $extension->refund_amount > 0)
                             <p class="text-ink">
-                                Status Refund Perpanjangan: <strong>{{ $extension->refundStatusLabel() }}</strong>
+                                Pengembalian dana perpanjangan: <strong>{{ $extension->refundStatusLabel() }}</strong>
                                 (Rp {{ number_format((float) $extension->refund_amount, 0, ',', '.') }})
                                 @if ($extension->refund_transferred_at)
                                     &middot; Ditransfer {{ $extension->refund_transferred_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB
@@ -350,7 +362,7 @@
                         @if ($extension->payment_proof)
                             <p>
                                 <a href="{{ route('documents.extension-payment.show', $extension) }}" target="_blank" class="font-semibold text-link hover:underline">
-                                    Lihat Bukti Pembayaran Perpanjangan (Privat)
+                                    Lihat Bukti Pembayaran Perpanjangan
                                 </a>
                             </p>
                         @endif
@@ -401,6 +413,20 @@
             </div>
         @endif
 
+        @if ($rental->canBeCancelledUnpaid())
+            <div class="pt-4 border-t border-line flex justify-end">
+                <form method="POST" action="{{ route('customer.bookings.cancel', $rental) }}" onsubmit="return confirm('Batalkan pesanan {{ $rental->rental_code }}?');">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="rounded-lg border border-danger-line bg-danger-surface px-4 py-2 text-xs font-bold text-danger hover:bg-danger-surface/80 transition-colors">
+                        Batalkan Pesanan Belum Dibayar
+                    </button>
+                </form>
+            </div>
+        @endif
+        </details>
+        @endif
+
         @if ($rental->inspections->isNotEmpty())
             <div class="space-y-3 border-t border-line pt-4">
                 <h2 class="text-sm font-bold text-ink">Hasil Inspeksi Kendaraan (Pengambilan &amp; Pengembalian)</h2>
@@ -415,7 +441,7 @@
                                 <p class="text-danger"><strong>Catatan Kerusakan:</strong> {{ $inspection->damage_description }}</p>
                             @endif
                             @if ($inspection->condition_photo)
-                                <p><a href="{{ route('documents.inspection-photo.show', $inspection) }}" target="_blank" class="font-semibold text-link hover:underline">Lihat Foto Kondisi (Privat)</a></p>
+                                <p><a href="{{ route('documents.inspection-photo.show', $inspection) }}" target="_blank" class="font-semibold text-link hover:underline">Lihat Foto Kondisi</a></p>
                             @endif
                         </div>
                     @endforeach
@@ -447,10 +473,10 @@
                         <p>Keterangan Kerusakan: {{ $rental->damage_fee_reason }}</p>
                     @endif
                     @if ($rental->damage_evidence_path)
-                        <p><a href="{{ route('documents.damage-evidence.show', $rental) }}" target="_blank" class="font-semibold text-link hover:underline">Lihat Bukti Pendukung Kerusakan (Privat)</a></p>
+                        <p><a href="{{ route('documents.damage-evidence.show', $rental) }}" target="_blank" class="font-semibold text-link hover:underline">Lihat Bukti Pendukung Kerusakan</a></p>
                     @endif
                     @if ($rental->additional_charge_proof)
-                        <p><a href="{{ route('documents.additional-charge-proof.show', $rental) }}" target="_blank" class="font-semibold text-link hover:underline">Lihat Bukti Pembayaran Tagihan Tambahan Anda (Privat)</a></p>
+                        <p><a href="{{ route('documents.additional-charge-proof.show', $rental) }}" target="_blank" class="font-semibold text-link hover:underline">Lihat Bukti Pembayaran Tagihan Tambahan Anda</a></p>
                     @endif
                     @if ($rental->additional_charge_payment_reference)
                         <p class="text-ink">Referensi Pelunasan: <strong class="font-mono">{{ $rental->additional_charge_payment_reference }}</strong></p>
@@ -476,17 +502,6 @@
         @endif
 
 
-        @if ($rental->canBeCancelledUnpaid())
-            <div class="pt-4 border-t border-line flex justify-end">
-                <form method="POST" action="{{ route('customer.bookings.cancel', $rental) }}" onsubmit="return confirm('Batalkan pesanan {{ $rental->rental_code }}?');">
-                    @csrf
-                    @method('PATCH')
-                    <button type="submit" class="rounded-lg border border-danger-line bg-danger-surface px-4 py-2 text-xs font-bold text-danger hover:bg-danger-surface/80 transition-colors">
-                        Batalkan Pesanan Belum Dibayar
-                    </button>
-                </form>
-            </div>
-        @endif
     </div>
 </div>
 @endsection

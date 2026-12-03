@@ -112,6 +112,10 @@ class CancellationAndRefundTest extends TestCase
         $this->assertNotNull($rental->cancellation_requested_at);
         $this->assertSame(100, $rental->refund_percentage);
 
+        $this->get(route('customer.bookings.show', $rental))->assertOk()
+            ->assertSee('Pengajuan menunggu keputusan admin')->assertSee('Estimasi pengembalian dana (100%)')
+            ->assertDontSee('Sudah ditransfer');
+
         // Staf dilarang memproses pembatalan atau refund (403).
         $this->actingAs($staff)->patch(route('admin.bookings.cancel-with-refund', $rental), [
             'cancellation_type' => Rental::CANCEL_CUSTOMER,
@@ -129,6 +133,10 @@ class CancellationAndRefundTest extends TestCase
         $this->assertSame(Rental::STATUS_CANCELLED, $rental->rental_status);
         $this->assertSame(Rental::REFUND_PENDING, $rental->refund_status);
         $this->assertEquals((float) $rental->paid_amount, (float) $rental->refund_amount);
+
+        $this->actingAs($customer)->get(route('customer.bookings.show', $rental))->assertOk()
+            ->assertSee('Hak pengembalian dana')->assertSee('Menunggu transfer')->assertDontSee('Sudah ditransfer');
+        $this->actingAs($admin);
 
         // Admin tidak boleh merealisasikan transfer refund melebihi dana diterima.
         $this->patch(route('admin.bookings.refund', $rental), [
@@ -159,7 +167,7 @@ class CancellationAndRefundTest extends TestCase
         // Pelanggan melihat nominal, status, dan referensi refund pada detail pesanannya (C-08).
         $this->actingAs($customer)->get(route('customer.bookings.show', $rental))
             ->assertOk()
-            ->assertSee('Refund Sudah Ditransfer')
+            ->assertSee('Sudah ditransfer')->assertDontSee('Estimasi pengembalian dana (')
             ->assertSee('TRF-REF-2026-01');
     }
 

@@ -15,6 +15,6 @@ class ExampleTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Sewa Kendaraan');
-        $response->assertSee('Lihat Kendaraan');
+        $response->assertSee('Cari Mobil')->assertSee('mobil lepas kunci')->assertDontSee('mobil dan motor');
     }
 }

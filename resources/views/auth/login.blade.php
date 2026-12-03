@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk ke Sistem - DriveEase')
+@section('title', 'Masuk - DriveEase')
 
 @section('body')
 <div class="relative min-h-screen flex items-center justify-center px-4 pt-10 pb-36 sm:pb-44 bg-canvas overflow-hidden">
