@@ -16,8 +16,9 @@ class AuthController extends Controller
 {
     public function showLogin(): View|RedirectResponse
     {
-        if (Auth::check()) {
-            return $this->redirectBasedOnRole(Auth::user());
+        $user = Auth::user();
+        if ($user instanceof User) {
+            return $this->redirectBasedOnRole($user);
         }
 
         return view('auth.login');
@@ -49,8 +50,11 @@ class AuthController extends Controller
             RateLimiter::clear($key);
             $request->session()->regenerate();
 
-            return $this->redirectBasedOnRole(Auth::user())
-                ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
+            $user = Auth::user();
+            if ($user instanceof User) {
+                return $this->redirectBasedOnRole($user)
+                    ->with('success', 'Selamat datang kembali, '.$user->name.'!');
+            }
         }
 
         return back()
@@ -62,8 +66,9 @@ class AuthController extends Controller
 
     public function showRegister(): View|RedirectResponse
     {
-        if (Auth::check()) {
-            return $this->redirectBasedOnRole(Auth::user());
+        $user = Auth::user();
+        if ($user instanceof User) {
+            return $this->redirectBasedOnRole($user);
         }
 
         return view('auth.register');
@@ -127,7 +132,7 @@ class AuthController extends Controller
         }
     }
 
-    protected function redirectBasedOnRole($user): RedirectResponse
+    protected function redirectBasedOnRole(User $user): RedirectResponse
     {
         // Middleware auth menyimpan halaman yang diminta sebelum login. Hanya rute
         // pemesanan lokal yang boleh dilanjutkan, termasuk setelah pendaftaran.
@@ -141,7 +146,7 @@ class AuthController extends Controller
                 'pickup_at' => ['required', 'date_format:Y-m-d\TH:i'],
                 'total_days' => ['required', 'integer', 'between:1,365'],
             ]);
-            if ($validator->passes()) {
+            if (! $validator->fails()) {
                 return redirect()->route('customer.bookings.create', $validator->validated());
             }
         }
