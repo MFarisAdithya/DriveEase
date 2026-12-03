@@ -327,6 +327,17 @@ class RentalOperationService
                     ]);
                 }
 
+                // Tentukan waktu pengambilan sebagai acuan (prioritaskan actual_pickup_at, fallback ke pickup_at).
+                // lessThan() memastikan waktu pengembalian aktual tidak lebih awal dari waktu pengambilan.
+                //
+                // Kendaraan tidak dapat dikembalikan sebelum tanggal/waktu pengambilan.
+                $pickupReference = $lockedRental->actual_pickup_at ?? $lockedRental->pickup_at;
+                if ($pickupReference !== null && $actualReturnAt->lessThan(CarbonImmutable::instance($pickupReference)->timezone(RentalScheduleService::TIMEZONE))) {
+                    throw ValidationException::withMessages([
+                        'actual_return_at' => 'Waktu pengembalian aktual tidak boleh lebih awal daripada waktu pengambilan kendaraan.',
+                    ]);
+                }
+
                 // Sesuai kriteria S-04: kilometer akhir tidak boleh lebih rendah daripada kilometer pengambilan.
                 if ($odometerKm < $pickupInspection->odometer_km) {
                     throw ValidationException::withMessages([
