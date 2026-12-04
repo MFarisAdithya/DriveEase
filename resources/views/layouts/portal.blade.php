@@ -14,14 +14,6 @@
                         'sizeClass' => 'h-11 sm:h-12',
                         'haloSize' => 'w-11 h-11 sm:w-12 sm:h-12',
                     ])
-                    <div>
-
-                        @if(auth()->check() && ! auth()->user()->isCustomer())
-                            <span class="hidden lg:inline-block ml-2 px-2 py-0.5 rounded text-xs font-medium bg-surface-hover text-ink border border-field-line">
-                                {{ auth()->user()->role?->display_name ?? 'Pengguna' }}
-                            </span>
-                        @endif
-                    </div>
                 </a>
 
                 <!-- Navigation Links -->
