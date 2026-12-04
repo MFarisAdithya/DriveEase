@@ -74,6 +74,16 @@ class Car extends Model
     }
 
     /**
+     * Relasi satu-ke-banyak menuju riwayat catatan perawatan dan servis kendaraan.
+     */
+    public function maintenances(): HasMany
+    {
+        // hasMany() menghubungkan satu kendaraan (cars.id) dengan banyak baris
+        // catatan perawatan pada tabel car_maintenances melalui foreign key car_id.
+        return $this->hasMany(CarMaintenance::class);
+    }
+
+    /**
      * Nama, kategori, dan transmisi menyaring inventaris sebelum jadwal diperiksa.
      *
      * @param  array<string, mixed>  $filters

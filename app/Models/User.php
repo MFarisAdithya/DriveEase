@@ -98,6 +98,14 @@ class User extends Authenticatable
         return $this->hasMany(Rental::class);
     }
 
+    /**
+     * Relasi satu-ke-banyak menuju catatan perawatan armada yang dicatat oleh staf ini.
+     */
+    public function recordedMaintenances(): HasMany
+    {
+        return $this->hasMany(CarMaintenance::class, 'recorded_by');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role?->name === 'admin';

@@ -26,7 +26,7 @@ class BackupDriveEase extends Command
     protected $description = 'Ekspor cadangan database konsisten dan berkas privat beserta manifest SHA-256 tanpa menyimpan APP_KEY mentah';
 
     /**
-     * Daftar 12 tabel inti aplikasi dalam urutan dependensi foreign key agar pemulihan terurut aman.
+     * Daftar 13 tabel inti aplikasi dalam urutan dependensi foreign key agar pemulihan terurut aman.
      *
      * @var list<string>
      */
@@ -36,6 +36,7 @@ class BackupDriveEase extends Command
         'rental_settings',
         'car_types',
         'cars',
+        'car_maintenances',
         'rentals',
         'rental_payments',
         'rental_change_requests',
