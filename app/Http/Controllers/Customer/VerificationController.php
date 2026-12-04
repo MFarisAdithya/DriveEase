@@ -17,9 +17,9 @@ class VerificationController extends Controller
     /**
      * Show customer identity verification page.
      */
-    public function create(): View|RedirectResponse
+    public function create(Request $request): View|RedirectResponse
     {
-        $user = auth()->user();
+        $user = $request->user();
 
         return view('customer.verification', compact('user'));
     }
@@ -29,7 +29,7 @@ class VerificationController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $user = auth()->user();
+        $user = $request->user();
 
         // If user is already verified, do not allow resubmission
         if ($user->isVerified()) {
