@@ -9,9 +9,14 @@
             <h1 class="text-xl font-bold text-ink">Pemeriksaan &amp; Kesiapan Armada</h1>
             <p class="text-xs text-muted mt-0.5">Laporkan kerusakan unit yang ditemukan atau nyatakan unit layak setelah pemeriksaan serta persiapan selesai.</p>
         </div>
-        <a href="{{ route('staff.schedules.index') }}" class="ml-auto rounded-lg border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface-hover">
-            Jadwal Operasional &rarr;
-        </a>
+        <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <a href="{{ route('staff.maintenances.index') }}" class="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface-hover">
+                Log Perawatan
+            </a>
+            <a href="{{ route('staff.schedules.index') }}" class="rounded-lg border border-line bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface-hover">
+                Jadwal Operasional &rarr;
+            </a>
+        </div>
     </div>
 
     @if ($errors->any())
@@ -46,6 +51,11 @@
                     @if ($car->readiness_notes)
                         <p class="text-muted">Catatan kesiapan: {{ $car->readiness_notes }} @if($car->readinessChecker) (oleh {{ $car->readinessChecker->name }} pada {{ $car->readiness_checked_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB) @endif</p>
                     @endif
+                    <div class="pt-1">
+                        <a href="{{ route('staff.maintenances.create', ['car_id' => $car->id]) }}" class="inline-flex items-center font-semibold text-link hover:underline">
+                            + Catat Perawatan / Servis Unit
+                        </a>
+                    </div>
                 </div>
 
                 @if ($car->readiness_status !== \App\Models\Car::READINESS_IN_USE)

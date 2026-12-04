@@ -44,6 +44,9 @@
                             <a href="{{ route('staff.readiness.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('staff.readiness.*') ? 'bg-surface-hover text-ink' : 'text-subtle hover:text-ink' }} transition-colors">
                                 Kesiapan armada
                             </a>
+                            <a href="{{ route('staff.maintenances.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('staff.maintenances.*') ? 'bg-surface-hover text-ink' : 'text-subtle hover:text-ink' }} transition-colors">
+                                Perawatan armada
+                            </a>
                         @elseif(auth()->user()->isCustomer())
                             <a href="{{ route('customer.dashboard') }}" @if(request()->routeIs('customer.dashboard')) aria-current="page" @endif class="px-3 py-1.5 rounded-lg {{ request()->routeIs('customer.dashboard', 'customer.bookings.*') ? 'bg-surface-hover text-ink' : 'text-subtle hover:text-ink' }} transition-colors">
                                 Beranda
@@ -67,6 +70,7 @@
                             <a class="rounded-lg p-3 hover:bg-surface-raised" href="{{ route('staff.dashboard') }}">Dasbor staf</a>
                             <a class="rounded-lg p-3 hover:bg-surface-raised" href="{{ route('staff.schedules.index') }}">Jadwal operasional</a>
                             <a class="rounded-lg p-3 hover:bg-surface-raised" href="{{ route('staff.readiness.index') }}">Kesiapan armada</a>
+                            <a class="rounded-lg p-3 hover:bg-surface-raised" href="{{ route('staff.maintenances.index') }}">Perawatan armada</a>
                         @elseif (auth()->user()->isCustomer())
                             <a class="rounded-lg p-3 hover:bg-surface-raised" href="{{ route('customer.dashboard') }}">Beranda</a>
                             <a class="rounded-lg p-3 hover:bg-surface-raised" href="{{ route('customer.verification.create') }}">Identitas saya</a>

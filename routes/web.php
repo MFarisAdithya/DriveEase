@@ -21,6 +21,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PublicCarController;
+use App\Http\Controllers\Staff\MaintenanceController as StaffMaintenanceController;
 use App\Http\Controllers\Staff\OperationController as StaffOperationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -160,6 +161,8 @@ Route::middleware(['auth', 'role:staff'])->prefix('staff')->name('staff.')->grou
     Route::get('/readiness', [StaffOperationController::class, 'readinessIndex'])->name('readiness.index');
     Route::patch('/cars/{car}/report-damage', [StaffOperationController::class, 'reportDamage'])->name('cars.report-damage');
     Route::patch('/cars/{car}/mark-ready', [StaffOperationController::class, 'markReady'])->name('cars.mark-ready');
+    // Resource route lengkap (index, create, store, show, edit, update, destroy) untuk CRUD log perawatan armada oleh staf.
+    Route::resource('maintenances', StaffMaintenanceController::class);
 });
 
 // Customer Routes (Protected by auth and role:customer)

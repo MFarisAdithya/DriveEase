@@ -13,6 +13,9 @@
             </p>
         </div>
         <div class="flex flex-wrap justify-end gap-2">
+            <a href="{{ route('staff.maintenances.index') }}" class="rounded-lg border border-line bg-surface-raised hover:bg-surface-hover px-4 py-2 text-xs font-bold text-ink">
+                Log Perawatan
+            </a>
             <a href="{{ route('staff.readiness.index') }}" class="rounded-lg border border-line bg-surface-raised hover:bg-surface-hover px-4 py-2 text-xs font-bold text-ink">
                 Kesiapan Armada
             </a>
