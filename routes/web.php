@@ -149,6 +149,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/bookings/{rental}/additional-charges/reject', [AdminSettlementController::class, 'rejectChargePayment'])->name('bookings.additional-charges.reject');
     Route::patch('/bookings/{rental}/complete', [AdminSettlementController::class, 'complete'])->name('bookings.complete');
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
 });
 
 // Staff Routes (Protected by auth and role:staff)
