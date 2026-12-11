@@ -18,7 +18,6 @@ class RentalBookingService
 {
     public function __construct(
         private readonly RentalScheduleService $scheduleService,
-        private readonly VoucherService $voucherService,
     ) {}
 
     /**
@@ -36,8 +35,7 @@ class RentalBookingService
         ?User $createdBy = null,
         ?string $notes = null,
         ?string $idempotencyKey = null,
-        ?string $confirmationMethod = null,
-        ?string $voucherCode = null
+        ?string $confirmationMethod = null
     ): Rental {
         if (! $termsAccepted) {
             throw ValidationException::withMessages([
@@ -90,7 +88,6 @@ class RentalBookingService
                 $notes,
                 $normalizedKey,
                 $confirmationMethod,
-                $voucherCode,
                 $nowWib
             ): Rental {
                 // Kunci pelanggan sebelum kendaraan dan pesanan. Pemeriksaan identitas
@@ -147,25 +144,6 @@ class RentalBookingService
                     ]);
                 }
 
-                // Hitung potongan voucher secara atomik setelah mobil & jadwal lolos verifikasi
-                // agar kuota voucher tidak berkurang bila pemesanan bentrok jadwal.
-                $subtotalAmount = $pricing['total_amount'];
-                $discountAmount = 0.0;
-                $finalTotalAmount = $subtotalAmount;
-                $appliedVoucher = null;
-
-                if (is_string($voucherCode) && trim($voucherCode) !== '') {
-                    $voucherResult = $this->voucherService->lockAndEvaluateForRedemption(
-                        $voucherCode,
-                        $customer,
-                        $subtotalAmount,
-                        $nowWib
-                    );
-                    $appliedVoucher = $voucherResult['voucher'];
-                    $discountAmount = $voucherResult['discount_amount'];
-                    $finalTotalAmount = $voucherResult['total_amount'];
-                }
-
                 $paymentDeadline = $this->scheduleService->calculatePaymentDeadline($nowWib, $pricing['pickup_at']);
                 $settings = RentalSetting::current();
                 if ($settings === null || ! $settings->hasValidPaymentAccount()) {
@@ -180,8 +158,6 @@ class RentalBookingService
                     'rental_code' => $this->generateUniqueRentalCode($nowWib),
                     'user_id' => $customer->id,
                     'car_id' => $car->id,
-                    'voucher_id' => $appliedVoucher?->id,
-                    'voucher_code' => $appliedVoucher?->code,
                     'start_date' => $pricing['start_date'],
                     'end_date' => $pricing['end_date'],
                     'pickup_at' => $pricing['pickup_at'],
@@ -189,9 +165,7 @@ class RentalBookingService
                     'payment_deadline_at' => $paymentDeadline,
                     'total_days' => $pricing['total_days'],
                     'daily_price' => $pricing['daily_price'],
-                    'subtotal_amount' => $subtotalAmount,
-                    'discount_amount' => $discountAmount,
-                    'total_amount' => $finalTotalAmount,
+                    'total_amount' => $pricing['total_amount'],
                     'booking_channel' => $normalizedChannel,
                     'created_by' => $createdBy?->id ?? $customer->id,
                     'terms_accepted_at' => $nowWib,
@@ -211,16 +185,6 @@ class RentalBookingService
                 $rental->payment_status = Rental::PAYMENT_UNPAID;
                 $rental->saveOrFail();
 
-                if ($appliedVoucher !== null) {
-                    $this->voucherService->recordRedemption(
-                        $appliedVoucher,
-                        $customer,
-                        $rental,
-                        $discountAmount,
-                        $nowWib
-                    );
-                }
-
                 $rental->recordHistory(
                     $createdBy ?? $customer,
                     'booking_created',
@@ -232,9 +196,6 @@ class RentalBookingService
                         'terms_accepted_at' => $nowWib->toIso8601String(),
                         'confirmation_method' => $normalizedChannel === Rental::CHANNEL_WALK_IN ? $confirmationMethod : null,
                         'daily_price' => (float) $rental->daily_price,
-                        'subtotal_amount' => $subtotalAmount,
-                        'voucher_code' => $appliedVoucher?->code,
-                        'discount_amount' => $discountAmount,
                         'total_amount' => (float) $rental->total_amount,
                         'payment_deadline_at' => $paymentDeadline->toIso8601String(),
                     ]
@@ -295,12 +256,6 @@ class RentalBookingService
             $lockedRental->cancelled_at = CarbonImmutable::now(RentalScheduleService::TIMEZONE);
             $lockedRental->cancellation_reason = $cancelReason;
             $lockedRental->saveOrFail();
-
-            $this->voucherService->releaseForUnpaidRental(
-                $lockedRental,
-                $cancelReason,
-                CarbonImmutable::now(RentalScheduleService::TIMEZONE)
-            );
 
             $lockedRental->recordHistory(
                 $actor,

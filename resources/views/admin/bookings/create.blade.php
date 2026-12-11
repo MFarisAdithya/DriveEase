@@ -116,29 +116,6 @@
                 </div>
             </div>
 
-            <div data-voucher-box data-voucher-preview-url="{{ route('admin.vouchers.preview') }}" class="rounded-lg border border-line bg-surface-raised p-4 space-y-2.5">
-                <div>
-                    <label for="voucher_code" class="block text-xs font-semibold text-ink mb-1">Kode Voucher Promo (Opsional)</label>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input id="voucher_code"
-                               name="voucher_code"
-                               type="text"
-                               maxlength="40"
-                               value="{{ old('voucher_code') }}"
-                               placeholder="Masukkan kode voucher"
-                               data-voucher-input
-                               class="min-w-0 flex-1 basis-48 rounded-lg border {{ $errors->has('voucher_code') ? 'border-danger-line' : 'border-field-line' }} bg-surface p-2 font-mono text-sm uppercase">
-                        <button type="button" data-voucher-apply class="min-h-10 rounded-lg border border-field-line bg-surface px-3.5 py-2 text-xs font-bold text-ink hover:bg-surface-hover">
-                            Cek Voucher
-                        </button>
-                    </div>
-                    @error('voucher_code')
-                        <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p>
-                    @enderror
-                </div>
-                <div role="status" data-voucher-feedback hidden></div>
-            </div>
-
             <div>
                 <label for="notes" class="block text-xs font-semibold text-ink mb-1">Catatan (Opsional)</label>
                 <textarea id="notes" name="notes" rows="2" class="w-full rounded-lg border border-field-line bg-surface-raised p-2.5 text-sm">{{ old('notes') }}</textarea>

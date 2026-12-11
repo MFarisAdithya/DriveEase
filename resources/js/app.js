@@ -1,5 +1,4 @@
 import './availability';
-import './voucher';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const activeMotion = new Set();

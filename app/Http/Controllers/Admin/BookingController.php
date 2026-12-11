@@ -188,7 +188,6 @@ class BookingController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             'idempotency_key' => ['nullable', 'string', 'max:64'],
             'confirmation_method' => ['nullable', 'in:in_person,phone,message'],
-            'voucher_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         try {
@@ -217,7 +216,6 @@ class BookingController extends Controller
             notes: $validated['notes'] ?? null,
             idempotencyKey: $validated['idempotency_key'] ?? null,
             confirmationMethod: $validated['confirmation_method'] ?? null,
-            voucherCode: $validated['voucher_code'] ?? null,
         );
 
         return redirect()->route('admin.bookings.show', $rental)
