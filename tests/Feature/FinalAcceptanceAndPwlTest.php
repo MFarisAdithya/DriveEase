@@ -97,15 +97,20 @@ class FinalAcceptanceAndPwlTest extends TestCase
         // Cocokkan ERD dengan foreign key aktual pada database PostgreSQL hasil migration (PWL-01).
         $foreignKeys = $this->listSchemaForeignKeys('pgsql');
 
-        // Daftar foreign key utama yang wajib ada sesuai rancangan ERD 13 tabel inti.
+        // Daftar foreign key utama yang wajib ada sesuai rancangan ERD 15 tabel inti.
         $expectedForeignKeys = [
             'users.role_id->roles',
             'cars.car_type_id->car_types',
             'car_maintenances.car_id->cars',
             'car_maintenances.recorded_by->users',
             'car_maintenances.updated_by->users',
+            'vouchers.created_by->users',
             'rentals.user_id->users',
             'rentals.car_id->cars',
+            'rentals.voucher_id->vouchers',
+            'voucher_redemptions.voucher_id->vouchers',
+            'voucher_redemptions.user_id->users',
+            'voucher_redemptions.rental_id->rentals',
             'inspections.rental_id->rentals',
             'inspections.inspector_id->users',
             'rental_payments.rental_id->rentals',
@@ -166,6 +171,7 @@ class FinalAcceptanceAndPwlTest extends TestCase
     {
         foreach (['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'] as $action) {
             $this->assertTrue(Route::has("admin.cars.{$action}"), "Route resource admin.cars.{$action} tidak ditemukan.");
+            $this->assertTrue(Route::has("admin.vouchers.{$action}"), "Route resource admin.vouchers.{$action} tidak ditemukan.");
             $this->assertTrue(Route::has("staff.maintenances.{$action}"), "Route resource staff.maintenances.{$action} tidak ditemukan.");
         }
 
@@ -173,6 +179,10 @@ class FinalAcceptanceAndPwlTest extends TestCase
         $adminRouteMiddleware = Route::getRoutes()->getByName('admin.cars.index')->gatherMiddleware();
         $this->assertContains('auth', $adminRouteMiddleware);
         $this->assertContains('role:admin', $adminRouteMiddleware);
+
+        $adminVoucherMiddleware = Route::getRoutes()->getByName('admin.vouchers.index')->gatherMiddleware();
+        $this->assertContains('auth', $adminVoucherMiddleware);
+        $this->assertContains('role:admin', $adminVoucherMiddleware);
 
         $staffRouteMiddleware = Route::getRoutes()->getByName('staff.maintenances.index')->gatherMiddleware();
         $this->assertContains('auth', $staffRouteMiddleware);
@@ -381,7 +391,7 @@ class FinalAcceptanceAndPwlTest extends TestCase
 
             $this->assertSame(0, $exitCode, Artisan::output());
 
-            // Pastikan seluruh 13 tabel inti DriveEase dan tabel sistem Laravel terbentuk tanpa error.
+            // Pastikan seluruh 15 tabel inti DriveEase dan tabel sistem Laravel terbentuk tanpa error.
             $expectedTables = [
                 'migrations',
                 'roles',
@@ -390,7 +400,9 @@ class FinalAcceptanceAndPwlTest extends TestCase
                 'car_types',
                 'cars',
                 'car_maintenances',
+                'vouchers',
                 'rentals',
+                'voucher_redemptions',
                 'rental_payments',
                 'rental_change_requests',
                 'rental_extensions',
@@ -415,8 +427,13 @@ class FinalAcceptanceAndPwlTest extends TestCase
                 'car_maintenances.car_id->cars',
                 'car_maintenances.recorded_by->users',
                 'car_maintenances.updated_by->users',
+                'vouchers.created_by->users',
                 'rentals.user_id->users',
                 'rentals.car_id->cars',
+                'rentals.voucher_id->vouchers',
+                'voucher_redemptions.voucher_id->vouchers',
+                'voucher_redemptions.user_id->users',
+                'voucher_redemptions.rental_id->rentals',
                 'inspections.rental_id->rentals',
                 'inspections.inspector_id->users',
                 'rental_payments.rental_id->rentals',
