@@ -78,8 +78,11 @@ class RentalChangeService
 
             $pricing = $this->scheduleService->calculatePricing($car, $pickupAt, $totalDays);
 
-            // Perubahan jadwal mempertahankan tarif harian yang disepakati saat pemesanan (SKPL §Alur Bisnis 1).
-            $proposedTotalAmount = round($totalDays * (float) $lockedRental->daily_price, 2);
+            // Perubahan jadwal mempertahankan tarif harian yang disepakati saat pemesanan (SKPL §Alur Bisnis 1),
+            // serta mempertahankan potongan voucher yang sudah diterapkan agar pelanggan tidak kehilangan diskon.
+            $proposedSubtotal = round($totalDays * (float) $lockedRental->daily_price, 2);
+            $preservedDiscount = min((float) $lockedRental->discount_amount, max(0.0, $proposedSubtotal - 1.0));
+            $proposedTotalAmount = round($proposedSubtotal - $preservedDiscount, 2);
 
             if ($lockedRental->pickup_at !== null
                 && $lockedRental->pickup_at->copy()->timezone(RentalScheduleService::TIMEZONE)->equalTo($pricing['pickup_at'])
@@ -242,9 +245,11 @@ class RentalChangeService
             // Jika admin membebaskan selisih biaya karena kendala operasional pihak rental (A-06),
             // total tagihan usulan dipertahankan pada nilai pesanan awal sehingga biaya tambahan = 0.
             // Untuk penjadwalan ulang pada unit yang sama, tarif harian saat pemesanan tetap dipertahankan.
-            $calculatedTotal = $requestType === RentalChangeRequest::TYPE_RESCHEDULE
+            $calculatedSubtotal = $requestType === RentalChangeRequest::TYPE_RESCHEDULE
                 ? round($totalDays * (float) $lockedRental->daily_price, 2)
                 : (float) $pricing['total_amount'];
+            $preservedDiscount = min((float) $lockedRental->discount_amount, max(0.0, $calculatedSubtotal - 1.0));
+            $calculatedTotal = round($calculatedSubtotal - $preservedDiscount, 2);
 
             $proposedTotalAmount = $waiveDifference
                 ? (float) $lockedRental->total_amount
@@ -478,6 +483,13 @@ class RentalChangeService
                 $lockedRental->identity_deadline_at = $proposedPickupAt;
             }
 
+            $newSubtotal = $lockedRequest->waive_price_difference
+                ? $lockedRental->subtotalBeforeDiscount()
+                : round($proposedTotalDays * $newDailyPrice, 2);
+            $newDiscount = $lockedRequest->waive_price_difference
+                ? (float) $lockedRental->discount_amount
+                : max(0.0, round($newSubtotal - (float) $lockedRequest->proposed_total_amount, 2));
+
             $lockedRental->forceFill([
                 'car_id' => $targetCar->id,
                 'pickup_at' => $proposedPickupAt,
@@ -486,6 +498,8 @@ class RentalChangeService
                 'end_date' => $proposedReturnAt->toDateString(),
                 'total_days' => $proposedTotalDays,
                 'daily_price' => $newDailyPrice,
+                'subtotal_amount' => $newSubtotal,
+                'discount_amount' => $newDiscount,
                 'total_amount' => (float) $lockedRequest->proposed_total_amount,
                 'payment_deadline_at' => $newDeadline,
                 'status_notice' => 'Perubahan pesanan telah disetujui dan jadwal atau unit terbaru kini aktif.',

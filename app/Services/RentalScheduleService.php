@@ -268,6 +268,7 @@ class RentalScheduleService
                 $rental->cancellation_reason = $reason;
                 app(RentalFinancialService::class)->refreshCancellationRefund($rental);
                 $rental->saveOrFail();
+                app(VoucherService::class)->releaseForUnpaidRental($rental, $reason, $reference);
                 $rental->recordHistory(null, $identityFirst ? 'booking_identity_cancelled' : 'booking_expired',
                     Rental::STATUS_PENDING, $status, $reason, [
                         'cancellation_type' => $type,

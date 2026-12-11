@@ -360,6 +360,8 @@ class RentalFinancialService
             $lockedRental->refund_status = $refundStatus;
             $lockedRental->saveOrFail();
 
+            app(VoucherService::class)->releaseForUnpaidRental($lockedRental, $trimmedReason, $nowWib);
+
             $lockedRental->recordHistory(
                 $admin,
                 'booking_cancelled_with_refund',
