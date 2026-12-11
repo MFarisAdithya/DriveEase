@@ -98,6 +98,11 @@
             <div>
                 <dt class="text-muted">Total</dt>
                 <dd class="mt-1 font-bold text-ink">Rp {{ number_format((float) $rental->total_amount, 0, ',', '.') }}</dd>
+                @if ($rental->hasVoucherDiscount())
+                    <dd class="mt-0.5 text-[11px] font-semibold text-success">
+                        Subtotal Rp {{ number_format($rental->subtotalBeforeDiscount(), 0, ',', '.') }} &minus; {{ $rental->voucher_code }} (Rp {{ number_format((float) $rental->discount_amount, 0, ',', '.') }})
+                    </dd>
+                @endif
             </div>
             <div>
                 <dt class="text-muted">Dibayar</dt>

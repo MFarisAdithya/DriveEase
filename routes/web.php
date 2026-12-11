@@ -11,12 +11,14 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SettlementController as AdminSettlementController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
+use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\AdditionalChargeController as CustomerAdditionalChargeController;
 use App\Http\Controllers\Customer\BookingChangeController as CustomerBookingChangeController;
 use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Customer\VerificationController as CustomerVerificationController;
+use App\Http\Controllers\Customer\VoucherController as CustomerVoucherController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\PasswordResetController;
@@ -109,6 +111,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/cars/{car}/mark-ready', [AdminCarController::class, 'markReady'])->name('cars.mark-ready');
     Route::resource('car-types', AdminCarTypeController::class)->except(['show']);
 
+    // Admin Voucher Management & Walk-In Voucher Preview
+    Route::post('/vouchers/preview', [AdminVoucherController::class, 'preview'])->name('vouchers.preview');
+    Route::patch('/vouchers/{voucher}/toggle-status', [AdminVoucherController::class, 'toggleStatus'])->name('vouchers.toggle-status');
+    Route::resource('vouchers', AdminVoucherController::class);
+
     // Customer Identity Verification Management
     Route::get('/verifications', [AdminVerificationController::class, 'index'])->name('verifications.index');
     Route::get('/verifications/{user}', [AdminVerificationController::class, 'show'])->name('verifications.show');
@@ -172,6 +179,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::post('/verification', [CustomerVerificationController::class, 'store'])->name('verification.store');
 
     // Customer Online Vehicle Booking (C-05, C-07, C-08, C-09, C-10)
+    Route::post('/vouchers/preview', [CustomerVoucherController::class, 'preview'])->name('vouchers.preview');
     Route::get('/bookings', [CustomerBookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/create', [CustomerBookingController::class, 'create'])->name('bookings.create');
     Route::post('/bookings', [CustomerBookingController::class, 'store'])->name('bookings.store');

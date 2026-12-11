@@ -117,6 +117,7 @@ class BookingController extends Controller
             'accept_terms' => ['accepted'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'idempotency_key' => ['nullable', 'string', 'max:64'],
+            'voucher_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         try {
@@ -139,6 +140,7 @@ class BookingController extends Controller
             createdBy: $user,
             notes: $validated['notes'] ?? null,
             idempotencyKey: $validated['idempotency_key'] ?? null,
+            voucherCode: $validated['voucher_code'] ?? null,
         );
 
         return redirect()->route('customer.bookings.show', $rental)
