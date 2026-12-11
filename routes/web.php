@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\RentalSettingsController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SettlementController as AdminSettlementController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
 use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\AdditionalChargeController as CustomerAdditionalChargeController;
@@ -106,6 +107,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::resource('cars', AdminCarController::class);
     Route::patch('/cars/{car}/report-damage', [AdminCarController::class, 'reportDamage'])->name('cars.report-damage');
+    Route::get('/vouchers', [AdminVoucherController::class, 'index'])->name('vouchers.index');
+    Route::post('/vouchers', [AdminVoucherController::class, 'store'])->name('vouchers.store');
+    Route::patch('/vouchers/{voucher}/toggle', [AdminVoucherController::class, 'toggle'])->name('vouchers.toggle');
+    Route::delete('/vouchers/{voucher}', [AdminVoucherController::class, 'destroy'])->name('vouchers.destroy');
     Route::patch('/cars/{car}/mark-ready', [AdminCarController::class, 'markReady'])->name('cars.mark-ready');
     Route::resource('car-types', AdminCarTypeController::class)->except(['show']);
 

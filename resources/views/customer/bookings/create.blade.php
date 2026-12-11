@@ -78,6 +78,19 @@
             </p>
             <p class="text-[11px]">Batas unggah bukti pembayaran transfer adalah 2 jam sejak pemesanan (tidak melewati waktu pengambilan).</p>
         </div>
+        <div>
+            <label for="voucher_code" class="block text-xs font-semibold text-ink mb-1">Kode Voucher (Opsional)</label>
+            <input id="voucher_code"
+                   name="voucher_code"
+                   type="text"
+                   maxlength="30"
+                   value="{{ old('voucher_code') }}"
+                   placeholder="Masukkan kode voucher, mis. HEMAT50K"
+                   class="w-full rounded-lg border {{ $errors->has('voucher_code') ? 'border-danger-line' : 'border-field-line' }} bg-surface-raised p-2.5 font-mono text-sm uppercase">
+            @error('voucher_code')
+                <p class="mt-1 text-xs font-medium text-danger">{{ $message }}</p>
+            @enderror
+        </div>
 
         <div>
             <label for="notes" class="block text-xs font-semibold text-ink mb-1">Catatan Tambahan (Opsional)</label>

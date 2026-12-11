@@ -6,6 +6,7 @@ use App\Models\Car;
 use App\Models\Rental;
 use App\Models\RentalSetting;
 use App\Models\User;
+use App\Models\Voucher;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\QueryException;
@@ -35,7 +36,8 @@ class RentalBookingService
         ?User $createdBy = null,
         ?string $notes = null,
         ?string $idempotencyKey = null,
-        ?string $confirmationMethod = null
+        ?string $confirmationMethod = null,
+        ?string $voucherCode = null
     ): Rental {
         if (! $termsAccepted) {
             throw ValidationException::withMessages([
@@ -88,6 +90,7 @@ class RentalBookingService
                 $notes,
                 $normalizedKey,
                 $confirmationMethod,
+                $voucherCode,
                 $nowWib
             ): Rental {
                 // Kunci pelanggan sebelum kendaraan dan pesanan. Pemeriksaan identitas
@@ -144,6 +147,41 @@ class RentalBookingService
                     ]);
                 }
 
+                // Cek dan hitung potongan voucher jika pelanggan memasukkan kode
+                $discountAmount = 0.0;
+                $appliedVoucherCode = null;
+                $finalTotal = $pricing['total_amount'];
+
+                if (is_string($voucherCode) && trim($voucherCode) !== '') {
+                    $kode = strtoupper(trim($voucherCode));
+                    $voucher = Voucher::where('code', $kode)->lockForUpdate()->first();
+
+                    if (! $voucher) {
+                        throw ValidationException::withMessages(['voucher_code' => 'Kode voucher tidak ditemukan.']);
+                    }
+                    if (! $voucher->is_active) {
+                        throw ValidationException::withMessages(['voucher_code' => 'Voucher ini sedang tidak aktif.']);
+                    }
+                    if ($voucher->quota <= 0) {
+                        throw ValidationException::withMessages(['voucher_code' => 'Kuota voucher sudah habis.']);
+                    }
+                    if ($voucher->expires_at && $voucher->expires_at->endOfDay()->lt($nowWib)) {
+                        throw ValidationException::withMessages(['voucher_code' => 'Voucher sudah kadaluarsa.']);
+                    }
+
+                    $potongan = $voucher->hitungPotongan($pricing['total_amount']);
+                    if ($potongan >= $pricing['total_amount']) {
+                        throw ValidationException::withMessages(['voucher_code' => 'Potongan voucher melebihi atau sama dengan total biaya sewa.']);
+                    }
+
+                    $discountAmount = $potongan;
+                    $appliedVoucherCode = $voucher->code;
+                    $finalTotal = round($pricing['total_amount'] - $discountAmount, 2);
+
+                    // Kurangi kuota voucher sebanyak 1
+                    $voucher->decrement('quota');
+                }
+
                 $paymentDeadline = $this->scheduleService->calculatePaymentDeadline($nowWib, $pricing['pickup_at']);
                 $settings = RentalSetting::current();
                 if ($settings === null || ! $settings->hasValidPaymentAccount()) {
@@ -165,7 +203,9 @@ class RentalBookingService
                     'payment_deadline_at' => $paymentDeadline,
                     'total_days' => $pricing['total_days'],
                     'daily_price' => $pricing['daily_price'],
-                    'total_amount' => $pricing['total_amount'],
+                    'voucher_code' => $appliedVoucherCode,
+                    'discount_amount' => $discountAmount,
+                    'total_amount' => $finalTotal,
                     'booking_channel' => $normalizedChannel,
                     'created_by' => $createdBy?->id ?? $customer->id,
                     'terms_accepted_at' => $nowWib,

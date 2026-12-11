@@ -185,6 +185,8 @@ class Rental extends Model
         'additional_charge_rejection_reason',
         'completed_at',
         'completed_by',
+        'voucher_code',
+        'discount_amount',
     ];
 
     /**
@@ -241,6 +243,7 @@ class Rental extends Model
             'damage_fee_amount' => 'decimal:2',
             'additional_charges_total' => 'decimal:2',
             'additional_charge_paid_amount' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
         ];
     }
 

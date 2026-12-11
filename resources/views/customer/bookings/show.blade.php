@@ -53,6 +53,11 @@
             <div class="rounded-lg border border-line bg-surface-raised p-4">
                 <dt class="text-muted font-semibold uppercase">Total Biaya Sewa</dt>
                 <dd class="mt-1 text-base font-extrabold text-ink">Rp {{ number_format((float) $rental->total_amount, 0, ',', '.') }}</dd>
+                @if ($rental->voucher_code && $rental->discount_amount > 0)
+                    <dd class="mt-1 text-[11px] font-semibold text-success">
+                        Voucher {{ $rental->voucher_code }} (&minus;Rp {{ number_format((float) $rental->discount_amount, 0, ',', '.') }})
+                    </dd>
+                @endif
             </div>
         </dl>
 
