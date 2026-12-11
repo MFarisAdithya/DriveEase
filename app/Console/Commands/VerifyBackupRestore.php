@@ -15,7 +15,7 @@ use Throwable;
 class VerifyBackupRestore extends Command
 {
     /**
-     * Daftar 13 tabel inti sesuai urutan ketergantungan foreign key untuk proses impor nyata ke PostgreSQL terisolasi.
+     * Daftar 15 tabel inti sesuai urutan ketergantungan foreign key untuk proses impor nyata ke PostgreSQL terisolasi.
      *
      * @var list<string>
      */
@@ -26,7 +26,9 @@ class VerifyBackupRestore extends Command
         'car_types',
         'cars',
         'car_maintenances',
+        'vouchers',
         'rentals',
+        'voucher_redemptions',
         'rental_payments',
         'rental_change_requests',
         'rental_extensions',

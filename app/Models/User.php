@@ -106,6 +106,22 @@ class User extends Authenticatable
         return $this->hasMany(CarMaintenance::class, 'recorded_by');
     }
 
+    /**
+     * Relasi satu-ke-banyak menuju riwayat pemakaian voucher oleh pelanggan ini.
+     */
+    public function voucherRedemptions(): HasMany
+    {
+        return $this->hasMany(VoucherRedemption::class);
+    }
+
+    /**
+     * Relasi satu-ke-banyak menuju master voucher yang dibuat oleh admin ini.
+     */
+    public function createdVouchers(): HasMany
+    {
+        return $this->hasMany(Voucher::class, 'created_by');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role?->name === 'admin';

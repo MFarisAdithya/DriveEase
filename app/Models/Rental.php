@@ -125,6 +125,8 @@ class Rental extends Model
         'rental_code',
         'user_id',
         'car_id',
+        'voucher_id',
+        'voucher_code',
         'start_date',
         'end_date',
         'pickup_at',
@@ -133,6 +135,8 @@ class Rental extends Model
         'payment_deadline_at',
         'total_days',
         'daily_price',
+        'subtotal_amount',
+        'discount_amount',
         'total_amount',
         'paid_amount',
         'overpayment_amount',
@@ -230,6 +234,8 @@ class Rental extends Model
             'total_days' => 'integer',
             'late_minutes' => 'integer',
             'daily_price' => 'decimal:2',
+            'subtotal_amount' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'overpayment_amount' => 'decimal:2',
@@ -252,6 +258,22 @@ class Rental extends Model
     public function car(): BelongsTo
     {
         return $this->belongsTo(Car::class);
+    }
+
+    /**
+     * Relasi banyak-ke-satu menuju voucher promo yang diterapkan pada pesanan ini.
+     */
+    public function voucher(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class);
+    }
+
+    /**
+     * Relasi satu-ke-satu menuju catatan penukaran voucher untuk pesanan ini.
+     */
+    public function voucherRedemption(): HasOne
+    {
+        return $this->hasOne(VoucherRedemption::class);
     }
 
     public function creator(): BelongsTo
@@ -630,6 +652,26 @@ class Rental extends Model
     public function pendingRefundBalance(): float
     {
         return max(0.0, round((float) $this->refund_amount - (float) $this->refund_realized_amount, 2));
+    }
+
+    /**
+     * Kembalikan total biaya sewa sebelum potongan voucher (fallback ke total_amount untuk data lama).
+     */
+    public function subtotalBeforeDiscount(): float
+    {
+        if ($this->subtotal_amount !== null) {
+            return round((float) $this->subtotal_amount, 2);
+        }
+
+        return round((float) $this->total_amount + (float) $this->discount_amount, 2);
+    }
+
+    /**
+     * Periksa apakah transaksi ini memakai potongan voucher promo.
+     */
+    public function hasVoucherDiscount(): bool
+    {
+        return (float) $this->discount_amount > 0 && is_string($this->voucher_code) && $this->voucher_code !== '';
     }
 
     /**
